@@ -142,7 +142,7 @@ Après un redémarrage, l'app Maison peut afficher la lampe **« injoignable »*
 espflash erase-region 0x9000 0x6000
 ```
 
-**Dans l'app Maison**, l'accessoire s'appelle « Matter Accessory » et contient **4 lumières** nommées « Lumière » à « Lumière 4 », dans un ordre quelconque : celle qui a un sélecteur de couleur est la lampe, les trois interrupteurs sont les **ambiances** ([ADR-0014](../.claude/decisions/0014-interrupteurs-ambiance.md)). L'app Maison ignore les noms que Matter pourrait leur donner : les **renommer** à la main. Pour savoir quel interrupteur est quelle ambiance, en allumer un et regarder le log `ambiance on: …`. En allumer un affiche l'ambiance à la luminosité de la lampe (et allume la lampe si besoin) ; l'éteindre **éteint la lampe** ([ADR-0016](../.claude/decisions/0016-quitter-une-ambiance.md)) ; choisir une couleur pour la lampe quitte l'ambiance, lampe allumée.
+**Dans l'app Maison**, l'accessoire s'appelle « Matter Accessory » et contient **5 lumières** nommées « Lumière » à « Lumière 5 », dans un ordre quelconque : celle qui a un sélecteur de couleur est la lampe, les quatre interrupteurs sont les **ambiances** ([ADR-0014](../.claude/decisions/0014-interrupteurs-ambiance.md)). L'app Maison ignore les noms que Matter pourrait leur donner : les **renommer** à la main. Pour savoir quel interrupteur est quelle ambiance, en allumer un et regarder le log `ambiance on: …`. En allumer un affiche l'ambiance à la luminosité de la lampe (et allume la lampe si besoin) ; l'éteindre **éteint la lampe** ([ADR-0016](../.claude/decisions/0016-quitter-une-ambiance.md)) ; choisir une couleur pour la lampe quitte l'ambiance, lampe allumée.
 
 Avec le bouton tactile, un **appui** allume ou éteint la lampe ; l'app Maison suit.
 

@@ -50,7 +50,8 @@
   - [x] **4f.** Ambiances (voir la boîte à idées, ADR-0014)
     - [x] Exposition choisie : **un interrupteur Matter par ambiance** ; premières ambiances : Coucher de soleil, Aurore boréale, Feu de camp
     - [x] `led_core::ambiance` : les trois ambiances, dessinées pixel par pixel ; outils `gradient_at`, `ping_pong`, `smooth_noise`, `Rgbcct::lerp` ; testés sur Mac
-    - [x] `firmware` : un interrupteur Matter par ambiance (endpoints 2 à 4), règles avec la lampe principale, fondu d'image de 0,8 s ; compilé, pas encore testé
+    - [x] `firmware` : un interrupteur Matter par ambiance (endpoints 2 à 4), règles avec la lampe principale, fondu d'image de 0,8 s
+    - [x] Quatrième ambiance, **Va-et-vient** (2026-12-06) : une lumière qui balaie la barre, d'une nouvelle couleur à chaque aller-retour (endpoint 5)
   - [ ] Sur la vraie carte : les tuiles dans l'app Maison, leur renommage, les règles (une seule ambiance, couleur qui la quitte…)
 - [ ] **5. Boîtier** : tube acrylique, diffusion, dissipation thermique
 
@@ -70,7 +71,7 @@
 - **Sélecteur de couleur de l'app Maison** : un clic au bord du spectre ramène le curseur vers le centre (essai du 2026-11-19). La lampe reçoit bien la **saturation maximale** (254) : c'est l'app qui replace son curseur. (La LED qui ne suivait pas les couleurs était un autre bug, corrigé le 2026-11-20 : `fade_done`.)
 - **Appairage perdu après un reflash** (essai du 2026-11-19 : *fabric* non relue, « Device is not commissioned yet ») : **pas reproduit** le 2026-11-25. Reflash avec `ESP_LOG="info,rs_matter_embassy::persist=debug"` : 13 clés en flash, les 2 *fabrics* relues (`Loaded fabric 1` et `2`), « Device is already commissioned », abonnement repris. Cause du 19 non retrouvée ; hypothèse : un appairage dont la fin n'avait pas été validée (le Wi-Fi est enregistré tout de suite, la *fabric* seulement à la fin). Si ça revient : relancer avec ces logs (`docs/mise-en-route.md`, section 9).
 - **Interrupteurs d'ambiance lents à s'éteindre dans l'app Maison** (3-4 s, essai du 2026-11-21) quand c'est la lampe qui les éteint (autre ambiance, nouvelle couleur). Côté lampe, `rs-matter` envoie le rapport sans attendre (`min_int_secs: 0`) et la veille du Wi-Fi est coupée. **Mesuré avec les logs horodatés** : l'Apple TV accuse réception du rapport « interrupteur éteint » moins de 0,1 s après la commande. Et un appui sur le bouton tactile (changement venu de la lampe, sans action dans l'app) s'affiche **instantanément** dans l'app Maison (2026-11-25) : le relais Apple TV → iPhone est donc rapide. Hypothèse : l'app Maison garde son propre affichage quelques secondes après une commande, avant d'accepter les mises à jour de l'accessoire touché. Rien à faire côté firmware.
-- **Noms dans l'app Maison** : l'accessoire s'appelle « Matter Accessory » et ses 4 lumières « Lumière » à « Lumière 4 ». L'app Maison semble ignorer les noms d'endpoint de Matter (Fixed Label / User Label) : les renommer à la main pour l'instant.
+- **Noms dans l'app Maison** : l'accessoire s'appelle « Matter Accessory » et ses 5 lumières « Lumière » à « Lumière 5 ». L'app Maison semble ignorer les noms d'endpoint de Matter (Fixed Label / User Label) : les renommer à la main pour l'instant.
 
 - Bande reçue : consommation réelle en W/m ? (annoncée : 15 W/m, alimentation de 36 W commandée)
 - Températures réelles des blancs de la bande : 3000 K / 6500 K d'après l'annonce (`STRIP_WHITE_CHANNELS`) ; à comparer à l'œil avec une ampoule connue ?

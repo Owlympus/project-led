@@ -5,8 +5,10 @@
 //! since it started. The caller then applies the lamp's brightness (the Home
 //! app's slider) and, last, gamma correction.
 
+use crate::color::Rgb;
 use crate::color::Rgbcct;
-use crate::effect::{gradient_at, ping_pong, pixel_position, smooth_noise};
+use crate::effect::{Scanner, gradient_at, ping_pong, pixel_position, smooth_noise};
+use crate::hsv::Hsv;
 
 /// The ambiances the lamp knows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -17,6 +19,9 @@ pub enum Ambiance {
     Aurora,
     /// Warm oranges and whites, flickering gently like flames.
     Campfire,
+    /// A light that sweeps back and forth along the bar, in a new color
+    /// after each round trip.
+    Bounce,
 }
 
 /// Orange (with some warm white for depth) → pink → violet.
@@ -48,9 +53,22 @@ const FLICKER_STEP_MS: u32 = 140;
 /// looks like it is going out.
 const FLICKER_MIN: u8 = 150;
 
+/// One round trip of the bounce (first pixel → last → first).
+const BOUNCE_ROUND_TRIP_MS: u32 = 3_000;
+/// The bounce's light fades over this many pixels on each side of its head.
+const BOUNCE_TAIL: u8 = 4;
+/// The hue moves on by this much at each round trip: 6 colors (red, yellow,
+/// green, cyan, blue, magenta), then the cycle starts again.
+const BOUNCE_HUE_STEP_DEGREES: u32 = 60;
+
 impl Ambiance {
     /// Every ambiance, in a fixed order (to list them in Matter).
-    pub const ALL: [Ambiance; 3] = [Ambiance::Sunset, Ambiance::Aurora, Ambiance::Campfire];
+    pub const ALL: [Ambiance; 4] = [
+        Ambiance::Sunset,
+        Ambiance::Aurora,
+        Ambiance::Campfire,
+        Ambiance::Bounce,
+    ];
 
     /// How many ambiances there are. A `const`: it can size arrays.
     pub const COUNT: usize = Self::ALL.len();
@@ -68,6 +86,7 @@ impl Ambiance {
             Ambiance::Sunset => "Coucher de soleil",
             Ambiance::Aurora => "Aurore boréale",
             Ambiance::Campfire => "Feu de camp",
+            Ambiance::Bounce => "Va-et-vient",
         }
     }
 
@@ -75,12 +94,20 @@ impl Ambiance {
     pub const fn is_animated(self) -> bool {
         match self {
             Ambiance::Sunset => false,
-            Ambiance::Aurora | Ambiance::Campfire => true,
+            Ambiance::Aurora | Ambiance::Campfire | Ambiance::Bounce => true,
         }
     }
 
     /// Fills `pixels` with the frame at `elapsed_ms`, at full brightness.
     pub fn render(self, elapsed_ms: u32, pixels: &mut [Rgbcct]) {
+        // The bounce draws the whole bar at once (the scanner knows where its
+        // head is); the others pick each pixel's color on its own, below.
+        if self == Ambiance::Bounce {
+            let scanner = Scanner::new(bounce_color(elapsed_ms), BOUNCE_ROUND_TRIP_MS, BOUNCE_TAIL);
+            scanner.render(elapsed_ms, pixels);
+            return;
+        }
+
         let len = pixels.len();
         for (index, pixel) in pixels.iter_mut().enumerate() {
             let position = pixel_position(index, len);
@@ -103,9 +130,21 @@ impl Ambiance {
                         FLICKER_MIN as u32 + flicker as u32 * (255 - FLICKER_MIN as u32) / 255;
                     gradient_at(&CAMPFIRE, heat as u16 * 257).scale(level as u8)
                 }
+                // Drawn above, before the loop.
+                Ambiance::Bounce => unreachable!(),
             };
         }
     }
+}
+
+/// The bounce's color during the round trip under way at `elapsed_ms`: a
+/// fully saturated hue that moves on at each round trip.
+fn bounce_color(elapsed_ms: u32) -> Rgbcct {
+    let round_trip = elapsed_ms / BOUNCE_ROUND_TRIP_MS;
+    let degrees = (round_trip * BOUNCE_HUE_STEP_DEGREES) % 360;
+    // `as u16`: below 360 after the `%`, so it fits.
+    let rgb: Rgb = Hsv::from_degrees(degrees as u16, 255, 255).into();
+    Rgbcct::from_rgb(rgb)
 }
 
 #[cfg(test)]
@@ -163,11 +202,76 @@ mod tests {
         assert!(pixels.iter().any(|p| *p != pixels[0]), "not all the same");
     }
 
+    /// The pixel where the bounce's light is the strongest.
+    fn brightest(pixels: &[Rgbcct]) -> usize {
+        let strength = |p: &Rgbcct| p.r as u16 + p.g as u16 + p.b as u16;
+        // `max_by_key` returns the last of equal maxima: fine for a single head.
+        (0..pixels.len())
+            .max_by_key(|&i| strength(&pixels[i]))
+            .unwrap()
+    }
+
+    #[test]
+    fn bounce_goes_to_the_end_and_back() {
+        assert_eq!(
+            brightest(&frame(Ambiance::Bounce, 0)),
+            0,
+            "starts at the first pixel"
+        );
+        let half = BOUNCE_ROUND_TRIP_MS / 2;
+        assert_eq!(
+            brightest(&frame(Ambiance::Bounce, half)),
+            29,
+            "last pixel halfway"
+        );
+        let quarter = brightest(&frame(Ambiance::Bounce, half / 2));
+        assert!(
+            (13..=16).contains(&quarter),
+            "in the middle at a quarter: {quarter}"
+        );
+    }
+
+    #[test]
+    fn bounce_lights_only_around_its_head() {
+        let pixels = frame(Ambiance::Bounce, 0);
+        assert!(
+            pixels[BOUNCE_TAIL as usize..]
+                .iter()
+                .all(|p| *p == Rgbcct::OFF)
+        );
+    }
+
+    #[test]
+    fn bounce_changes_color_at_each_round_trip() {
+        // Red first, then the next hue (yellow) on the second round trip.
+        assert_eq!(frame(Ambiance::Bounce, 0)[0], Rgbcct::new(255, 0, 0, 0, 0));
+        let next = frame(Ambiance::Bounce, BOUNCE_ROUND_TRIP_MS)[0];
+        assert_eq!(next, Rgbcct::new(255, 255, 0, 0, 0));
+        // Same color during the whole round trip.
+        assert_eq!(bounce_color(1), bounce_color(BOUNCE_ROUND_TRIP_MS - 1));
+    }
+
+    #[test]
+    fn bounce_cycles_through_six_colors() {
+        let cycle = 360 / BOUNCE_HUE_STEP_DEGREES;
+        assert_eq!(cycle, 6);
+        assert_eq!(bounce_color(0), bounce_color(cycle * BOUNCE_ROUND_TRIP_MS));
+        let colors: Vec<Rgbcct> = (0..cycle)
+            .map(|n| bounce_color(n * BOUNCE_ROUND_TRIP_MS))
+            .collect();
+        for (i, a) in colors.iter().enumerate() {
+            for b in &colors[i + 1..] {
+                assert_ne!(a, b, "6 different colors");
+            }
+        }
+    }
+
     #[test]
     fn only_sunset_is_still() {
         assert!(!Ambiance::Sunset.is_animated());
         assert!(Ambiance::Aurora.is_animated());
         assert!(Ambiance::Campfire.is_animated());
+        assert!(Ambiance::Bounce.is_animated());
     }
 
     #[test]

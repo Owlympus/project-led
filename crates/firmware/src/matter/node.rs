@@ -25,11 +25,11 @@ use super::on_off::OnOffLight;
 /// endpoint 1.
 pub(super) const LIGHT_ENDPOINT_ID: u16 = 1;
 
-/// The ambiance switches: endpoints 2, 3 and 4, in the order of
-/// [`Ambiance::ALL`] (Sunset, Aurora, Campfire). Sized by
+/// The ambiance switches: endpoints 2 to 5, in the order of
+/// [`Ambiance::ALL`] (Sunset, Aurora, Campfire, Bounce). Sized by
 /// [`Ambiance::COUNT`]: a new ambiance won't compile until it has its
 /// endpoint.
-pub(super) const AMBIANCE_ENDPOINT_IDS: [u16; Ambiance::COUNT] = [2, 3, 4];
+pub(super) const AMBIANCE_ENDPOINT_IDS: [u16; Ambiance::COUNT] = [2, 3, 4, 5];
 
 /// The root endpoint (system clusters), one Extended Color Light and one
 /// switch per ambiance.
@@ -55,6 +55,7 @@ pub(super) const NODE: Node = Node {
         ambiance_endpoint(AMBIANCE_ENDPOINT_IDS[0]),
         ambiance_endpoint(AMBIANCE_ENDPOINT_IDS[1]),
         ambiance_endpoint(AMBIANCE_ENDPOINT_IDS[2]),
+        ambiance_endpoint(AMBIANCE_ENDPOINT_IDS[3]),
     ],
 };
 

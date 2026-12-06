@@ -7,10 +7,10 @@
 //! Typical use, for a whole strip:
 //! ```
 //! use led_core::Rgbcct;
-//! use ws2805::{Timing, WhiteOrder, pulses, strip_bytes};
+//! use ws2805::{PixelOrder, Timing, pulses, strip_bytes};
 //!
 //! let pixels = [Rgbcct::new(255, 0, 0, 0, 0); 3];
-//! let wire = pulses(strip_bytes(pixels, WhiteOrder::WarmFirst), Timing::WS2805);
+//! let wire = pulses(strip_bytes(pixels, PixelOrder::DATASHEET), Timing::WS2805);
 //! assert_eq!(wire.count(), 3 * 40);
 //! ```
 
@@ -31,10 +31,12 @@ pub enum WhiteOrder {
     ColdFirst,
 }
 
-/// The order in which an RGB LED expects its 3 color bytes.
+/// The order in which a LED chip expects its 3 color bytes.
 ///
-/// The WS2812 datasheet says green, red, blue; some clones (like the one on
-/// the Waveshare ESP32-C6 board) want red, green, blue.
+/// Datasheets don't settle it: the WS2812 says green, red, blue, but the
+/// clone on the Waveshare ESP32-C6 board wants red, green, blue; the WS2805
+/// says red, green, blue, but our SEZO strip wants green, red, blue (seen
+/// with the channel test, 2026-12-06).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ColorOrder {
     /// Green, red, blue: the genuine WS2812.
@@ -44,21 +46,44 @@ pub enum ColorOrder {
     Rgb,
 }
 
+/// The order of the 5 bytes of a WS2805 pixel: the 3 colors, then the 2
+/// whites. Both depend on the strip maker: check them with the channel test.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PixelOrder {
+    pub colors: ColorOrder,
+    pub whites: WhiteOrder,
+}
+
+impl PixelOrder {
+    /// The WS2805 datasheet's order: red, green, blue, W1, W2 (W1 assumed
+    /// warm).
+    pub const DATASHEET: Self = Self {
+        colors: ColorOrder::Rgb,
+        whites: WhiteOrder::WarmFirst,
+    };
+}
+
+/// Red, green and blue, in `order`.
+const fn color_bytes(r: u8, g: u8, b: u8, order: ColorOrder) -> [u8; 3] {
+    match order {
+        ColorOrder::Grb => [g, r, b],
+        ColorOrder::Rgb => [r, g, b],
+    }
+}
+
 /// The 5 bytes of one WS2805 pixel, in the order they are sent.
-pub const fn ws2805_bytes(pixel: Rgbcct, whites: WhiteOrder) -> [u8; 5] {
-    let (w1, w2) = match whites {
+pub const fn ws2805_bytes(pixel: Rgbcct, order: PixelOrder) -> [u8; 5] {
+    let [c1, c2, c3] = color_bytes(pixel.r, pixel.g, pixel.b, order.colors);
+    let (w1, w2) = match order.whites {
         WhiteOrder::WarmFirst => (pixel.warm, pixel.cold),
         WhiteOrder::ColdFirst => (pixel.cold, pixel.warm),
     };
-    [pixel.r, pixel.g, pixel.b, w1, w2]
+    [c1, c2, c3, w1, w2]
 }
 
 /// The 3 bytes of one WS2812-style pixel (the dev board LED), in `order`.
 pub const fn ws2812_bytes(color: Rgb, order: ColorOrder) -> [u8; 3] {
-    match order {
-        ColorOrder::Grb => [color.g, color.r, color.b],
-        ColorOrder::Rgb => [color.r, color.g, color.b],
-    }
+    color_bytes(color.r, color.g, color.b, order)
 }
 
 /// All the bytes of a WS2805 strip, first pixel first.
@@ -68,11 +93,11 @@ pub const fn ws2812_bytes(color: Rgb, order: ColorOrder) -> [u8; 3] {
 /// color without storing it once per pixel.
 pub fn strip_bytes(
     pixels: impl IntoIterator<Item = Rgbcct>,
-    whites: WhiteOrder,
+    order: PixelOrder,
 ) -> impl Iterator<Item = u8> {
     pixels
         .into_iter()
-        .flat_map(move |pixel| ws2805_bytes(pixel, whites))
+        .flat_map(move |pixel| ws2805_bytes(pixel, order))
 }
 
 /// The bits of `bytes`, most significant bit first (`true` = 1).
@@ -93,10 +118,30 @@ mod tests {
 
     const PIXEL: Rgbcct = Rgbcct::new(1, 2, 3, 4, 5);
 
+    /// Red, green, blue, warm, cold: the datasheet's order.
+    const RGB_WARM: PixelOrder = PixelOrder::DATASHEET;
+
     #[test]
-    fn ws2805_bytes_are_rgb_then_whites() {
-        assert_eq!(ws2805_bytes(PIXEL, WhiteOrder::WarmFirst), [1, 2, 3, 4, 5]);
-        assert_eq!(ws2805_bytes(PIXEL, WhiteOrder::ColdFirst), [1, 2, 3, 5, 4]);
+    fn ws2805_bytes_are_colors_then_whites() {
+        assert_eq!(ws2805_bytes(PIXEL, RGB_WARM), [1, 2, 3, 4, 5]);
+    }
+
+    #[test]
+    fn ws2805_bytes_follow_the_white_order() {
+        let cold_first = PixelOrder {
+            whites: WhiteOrder::ColdFirst,
+            ..RGB_WARM
+        };
+        assert_eq!(ws2805_bytes(PIXEL, cold_first), [1, 2, 3, 5, 4]);
+    }
+
+    #[test]
+    fn ws2805_bytes_follow_the_color_order() {
+        let grb = PixelOrder {
+            colors: ColorOrder::Grb,
+            ..RGB_WARM
+        };
+        assert_eq!(ws2805_bytes(PIXEL, grb), [2, 1, 3, 4, 5], "green first");
     }
 
     #[test]
@@ -113,14 +158,14 @@ mod tests {
     #[test]
     fn strip_bytes_follow_the_pixels() {
         let pixels = [PIXEL, Rgbcct::OFF];
-        let bytes: Vec<u8> = strip_bytes(pixels, WhiteOrder::WarmFirst).collect();
+        let bytes: Vec<u8> = strip_bytes(pixels, RGB_WARM).collect();
         assert_eq!(bytes, [1, 2, 3, 4, 5, 0, 0, 0, 0, 0]);
     }
 
     #[test]
     fn strip_bytes_accepts_any_iterator() {
         let uniform = core::iter::repeat_n(PIXEL, 3);
-        assert_eq!(strip_bytes(uniform, WhiteOrder::WarmFirst).count(), 15);
+        assert_eq!(strip_bytes(uniform, RGB_WARM).count(), 15);
     }
 
     #[test]
@@ -131,7 +176,7 @@ mod tests {
 
     #[test]
     fn one_pixel_is_40_bits() {
-        assert_eq!(bits(ws2805_bytes(PIXEL, WhiteOrder::WarmFirst)).count(), 40);
+        assert_eq!(bits(ws2805_bytes(PIXEL, RGB_WARM)).count(), 40);
         assert_eq!(bits(ws2812_bytes(Rgb::WHITE, ColorOrder::Grb)).count(), 24);
     }
 
@@ -148,8 +193,7 @@ mod tests {
     #[test]
     fn black_pixel_is_only_zeros() {
         let t = Timing::WS2805;
-        let all_zero = pulses(ws2805_bytes(Rgbcct::OFF, WhiteOrder::WarmFirst), t)
-            .all(|pulse| pulse == t.zero);
+        let all_zero = pulses(ws2805_bytes(Rgbcct::OFF, RGB_WARM), t).all(|pulse| pulse == t.zero);
         assert!(all_zero);
     }
 }

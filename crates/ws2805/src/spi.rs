@@ -72,7 +72,7 @@ pub fn fill(buffer: &mut [u8], bytes: impl Iterator<Item = u8>) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{WhiteOrder, strip_bytes};
+    use crate::{PixelOrder, strip_bytes};
     use led_core::Rgbcct;
 
     /// How long the line stays high, then low, for a 4-bit SPI pattern.
@@ -110,7 +110,7 @@ mod tests {
     fn a_frame_is_surrounded_by_resets() {
         let pixels = [Rgbcct::new(0xFF, 0, 0, 0, 0); 2];
         let mut buffer = [0xAA; buffer_len(2)];
-        let used = fill(&mut buffer, strip_bytes(pixels, WhiteOrder::WarmFirst));
+        let used = fill(&mut buffer, strip_bytes(pixels, PixelOrder::DATASHEET));
 
         assert_eq!(used, buffer_len(2));
         assert_eq!(&buffer[..RESET_BYTES], &[0; RESET_BYTES], "reset before");

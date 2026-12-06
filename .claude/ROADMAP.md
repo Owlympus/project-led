@@ -1,7 +1,7 @@
 # Feuille de route
 
-**Statut actuel :** la carte est arrivée (2026-11-19) : le firmware tourne, la lampe est appairée avec l'app Maison et se pilote depuis l'iPhone (allumage, luminosité, ambiances). Toutes les étapes jusqu'à 4f sont codées ; ce qui touche à la bande attend son matériel.
-**Prochaine étape :** continuer les tests sur la carte (retour au dernier état après un redémarrage, maintien du bouton 5 s, sélecteur de couleur, perte du Wi-Fi), puis brancher la bande. Bande, alimentation et 74AHCT125 commandés (2026-11-24), bouton TTP223 testé (2026-11-25) ; il manque encore la résistance de 330 Ω, le condensateur de 1000 µF et les fiches JST SM.
+**Statut actuel :** la carte est arrivée (2026-11-19) : le firmware tourne, la lampe est appairée avec l'app Maison et se pilote depuis l'iPhone (allumage, luminosité, ambiances). Toutes les étapes jusqu'à 4f sont codées. La bande est branchée sur une plaque d'essai et passe le test des canaux (2026-12-06).
+**Prochaine étape :** tester avec la bande ce qui l'attendait (signaux d'état, ambiances, fondus, couleurs et blancs depuis l'app Maison), puis la lampe autonome sur le LM2596 ; aussi : retour au dernier état après un redémarrage, maintien du bouton 5 s, perte du Wi-Fi. Il manque encore les condensateurs (1000 µF et 100 nF) et les fiches JST SM.
 
 ## Étapes
 
@@ -23,7 +23,7 @@
   - [x] LED de la carte : remplace le tour de la roue chromatique par une **copie de la bande** résumée en une couleur (`frame_preview`, `rgb_preview`), pour tester sans bande, avec une respiration au rythme des vagues pour les signaux d'état (2026-11-19) ; à voir sur la carte
   - [x] Encodage WS2805 testé sur Mac : pixel → octets → bits → impulsions (`ws2805::encode`, `ws2805::timing`)
   - [x] Code de la bande : `firmware/src/strip.rs` (GPIO2, 30 pixels), avec un test des 5 canaux ; d'abord avec le RMT, puis en SPI2 + DMA (ADR-0017, image de 840 octets)
-  - [ ] Sur la vraie bande : lancer le test des canaux, vérifier l'ordre (RGB, W1/W2) et le nombre de pixels
+  - [x] Sur la vraie bande : test des canaux réussi (2026-12-06) ; ordre des couleurs **vert, rouge, bleu** (`PixelOrder`, `ColorOrder::Grb`), blancs dans l'ordre de la fiche, 30 pixels
 - [x] **3. Wi-Fi**
   - [x] Connexion au réseau 2,4 GHz, reconnexion, DHCP (`esp-radio` + `embassy-net`). D'abord avec des identifiants lus à la compilation (ADR-0008), puis repris par Matter (ADR-0009) : `wifi.rs` a été retiré.
   - [ ] (optionnel) Petite page web de test / débogage
@@ -73,7 +73,7 @@
 - **Noms dans l'app Maison** : l'accessoire s'appelle « Matter Accessory » et ses 4 lumières « Lumière » à « Lumière 4 ». L'app Maison semble ignorer les noms d'endpoint de Matter (Fixed Label / User Label) : les renommer à la main pour l'instant.
 
 - Bande reçue : consommation réelle en W/m ? (annoncée : 15 W/m, alimentation de 36 W commandée)
-- Sur la bande reçue : W1 = blanc chaud ou blanc froid ? (`WhiteOrder`) Températures des blancs : 3000 K / 6500 K d'après l'annonce (`STRIP_WHITE_CHANNELS`) ; BIN du premier pixel à relier à GND ? (fiche technique)
+- Températures réelles des blancs de la bande : 3000 K / 6500 K d'après l'annonce (`STRIP_WHITE_CHANNELS`) ; à comparer à l'œil avec une ampoule connue ?
 - Génération de l'Apple TV 4K (Thread possible ou non) ?
 - Boîtier pas encore défini (tube acrylique, pièces imprimées en 3D, lest dans le pied…). Seule contrainte connue : pas de métal autour de l'antenne.
 - L'app Maison envoie-t-elle les couleurs en teinte/saturation ou en XY ? (Les deux sont gérés, XY via `rs-matter`.) Accepte-t-elle la lampe sans le cluster Groups (ADR-0010) ?

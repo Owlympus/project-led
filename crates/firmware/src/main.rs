@@ -54,7 +54,7 @@ use led_core::{ColorTemperature, FadeTimes, LightState, Rgbcct, Scene, WhiteChan
 use log::{debug, error, info};
 use static_cell::ConstStaticCell;
 use strip::Strip;
-use ws2805::{WhiteOrder, spi};
+use ws2805::{ColorOrder, PixelOrder, WhiteOrder, spi};
 
 // Metadata required by the bootloader (version, build date…).
 esp_bootloader_esp_idf::esp_app_desc!();
@@ -78,8 +78,13 @@ const BOARD_LED_BRIGHTNESS: u8 = 80;
 const STRIP_PIXELS: usize = 30;
 /// ~25 % per channel during tests: safe for any bench power supply.
 const STRIP_TEST_LEVEL: u8 = 64;
-/// To check on the real strip with the channel test (see `HARDWARE.md`).
-const STRIP_WHITES: WhiteOrder = WhiteOrder::WarmFirst;
+/// The order of each pixel's bytes, checked on the real strip with the
+/// channel test (see `HARDWARE.md`): green comes before red, unlike the
+/// WS2805 datasheet (2026-12-06).
+const STRIP_ORDER: PixelOrder = PixelOrder {
+    colors: ColorOrder::Grb,
+    whites: WhiteOrder::WarmFirst,
+};
 /// The strip's white LEDs: 3000 K and 6500 K, from the seller's listing
 /// (SEZO WS2805). Matter also uses them as the range of whites the lamp
 /// offers.
@@ -156,7 +161,7 @@ async fn main(spawner: Spawner) -> ! {
     .with_dma(peripherals.DMA_CH0)
     .with_buffers(dma_rx, dma_tx)
     .into_async();
-    let strip = Strip::new(strip_spi, STRIP_WHITES, STRIP_BUFFER.take());
+    let strip = Strip::new(strip_spi, STRIP_ORDER, STRIP_BUFFER.take());
 
     // The board LED: the RMT, whose small memory holds its 25 pulses at once.
     let rmt = Rmt::new(peripherals.RMT, Rate::from_mhz(RMT_FREQUENCY_MHZ))

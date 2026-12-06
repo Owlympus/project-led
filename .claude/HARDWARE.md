@@ -5,12 +5,13 @@
 | Élément | Détail | Statut |
 |---|---|---|
 | Microcontrôleur | **Waveshare ESP32-C6-DEV-KIT-N8** (module ESP32-C6-WROOM-1, 8 Mo de flash), voir ci-dessous | ✅ commandé |
-| Bande LED | **SEZO WS2805 RGBCCT** (AliExpress), DC12V, IP30, 3 m : 60 LEDs/m, **1 puce pour 3 LEDs** (20 pixels/m, soit **30 pixels** sur 1,5 m, coupe tous les 50 mm), **15 W/m**, ruban de 10 mm, blancs **3000 K / 6500 K** (photos de l'annonce), connecteur JST SM 4 broches | ✅ commandée (2026-11-24) |
-| Alimentation | LED driver ultra-mince **12 V 36 W** (3 A), 230 V raccordé au bornier : 1,5 m × 15 W/m = 22,5 W au maximum, ~40 % de marge | ✅ commandée (2026-11-24) |
-| Abaisseur de tension | 12 V → 5 V / 3,3 V pour alimenter l'ESP32 | ✅ acheté |
-| Adaptateur de niveau | **74AHCT125** (ou SN74AHCT1G125) alimenté en 5 V, sur la ligne de données | ✅ commandé (2026-11-24) |
-| Résistance | ~330 Ω en série sur la ligne de données | ❌ à acheter |
-| Condensateur | ~1000 µF / 16 V minimum, sur l'alimentation de la bande | ❌ à acheter |
+| Bande LED | **SEZO WS2805 RGBCCT** (AliExpress), DC12V, IP30, 3 m : 60 LEDs/m, **1 puce pour 3 LEDs** (20 pixels/m, soit **30 pixels** sur 1,5 m, coupe tous les 50 mm), **15 W/m**, ruban de 10 mm, blancs **3000 K / 6500 K** (photos de l'annonce), connecteur JST SM 4 broches | ✅ reçue, testée sur la plaque d'essai (2026-12-06) |
+| Alimentation | LED driver ultra-mince **12 V 36 W** (3 A), 230 V raccordé au bornier : 1,5 m × 15 W/m = 22,5 W au maximum, ~40 % de marge | ✅ reçue (2026-12-06) |
+| Abaisseur de tension | Module **LM2596** réglable (entrée 3 à 40 V, sortie 1,5 à 35 V), sortie **réglée à 5,0 V au multimètre avant de brancher la carte** : 12 V → 5 V pour l'ESP32 et le 74AHCT125 | ✅ acheté |
+| Adaptateur de niveau | **74AHCT125** en DIP-14, alimenté en 5 V, sur la ligne de données (brochage dans *Câblage*) | ✅ reçu, testé (2026-12-06) |
+| Résistance | ~330 Ω en série sur la ligne de données | ✅ en place |
+| Condensateur | ~1000 µF / 16 V minimum, sur l'alimentation de la bande (patte − au GND) | ❌ à acheter |
+| Condensateur | 100 nF entre VCC et GND du 74AHCT125, au plus près de la puce | ❌ à acheter |
 | Bouton | Capteur tactile **TTP223**, alimenté en **3,3 V**, sortie sur GPIO3 (ADR-0012) | ✅ testé sur la carte (2026-11-25) |
 | Boîtier | Tube acrylique diffusant | ❌ plus tard |
 
@@ -62,18 +63,36 @@ ESP32 GPIO2 ─► 74AHCT125 (entrée → sortie) ─► 330 Ω ─► bande DIN
 
 ESP32 3V3 ─► TTP223 VCC     TTP223 I/O ─► ESP32 GPIO3     TTP223 GND ─► GND
 
+bande BIN ─► GND (premier pixel : pas de signal de secours)
+
 GND : COMMUNE entre l'alim, l'ESP32, le 74AHCT125, le TTP223 et la bande
 ```
 
+Pendant le développement, la carte est alimentée par l'USB : sa broche 5V *donne* le 5 V au 74AHCT125, et l'abaisseur n'est pas branché. En version autonome (USB débranché), la sortie de l'abaisseur alimente la broche 5V de la carte.
+
+**Brochage du 74AHCT125 (DIP-14)** : encoche à gauche, patte 1 en bas à gauche, numéros dans le sens inverse des aiguilles d'une montre. Une seule porte sert (la 1) ; les entrées des trois autres vont à la masse (une entrée CMOS ne reste jamais en l'air), leurs sorties restent libres.
+
+| Pattes | Rôle | Branchement |
+|---|---|---|
+| 14 | VCC | 5V (+ 100 nF vers GND) |
+| 7 | GND | GND |
+| 1 | 1OE (activation, active à 0) | GND |
+| 2 | 1A (entrée) | GPIO2 |
+| 3 | 1Y (sortie) | 330 Ω → DIN de la bande |
+| 4, 5, 9, 10, 12, 13 | entrées des portes 2 à 4 | GND |
+| 6, 8, 11 | sorties des portes 2 à 4 | **rien** (ne jamais les relier) |
+
+Sur une plaque d'essai, **relier le rail GND du haut à celui du bas** (et les deux moitiés d'un rail s'il est coupé au milieu) : sinon une partie des masses reste en l'air.
+
 ## Protocole de la bande (fiche technique WS2805)
 
-- **Broches de la bande** (annonce SEZO) : **12V / DIN / BIN / GND**. BIN est la ligne de secours (le signal saute un pixel en panne) : sur le premier pixel, à relier en principe à **GND**, à confirmer avec la fiche technique avant le premier branchement.
+- **Broches de la bande** (annonce SEZO) : **12V / DIN / BIN / GND**. BIN est la ligne de secours (le signal saute un pixel en panne) : sur le premier pixel, il n'a rien à recevoir et est relié à **GND** (comme le recommandent les fiches des WS2813 / WS2815), ce qui marche sur la bande reçue.
 - 40 bits par pixel, dans l'ordre **R, G, B, W1, W2**, bit de poids fort en premier.
 - Bit 0 : haut 220 à 380 ns. Bit 1 : haut 580 à 1000 ns. Bas : 580 à 1000 ns dans les deux cas. Période d'un bit ≥ 1,25 µs.
 - Reset (affichage) : ligne basse pendant plus de 280 µs.
 - Valeurs retenues : `ws2805::Timing::WS2805`.
-- **À vérifier sur la bande reçue :** W1 = blanc chaud (3000 K) ou froid (6500 K) ? (`ws2805::WhiteOrder`). L'ordre R, G, B est aussi à confirmer, certains fabricants le changent.
-- **Test des canaux :** le firmware allume toute la bande un canal à la fois, 1 s chacun (~25 %), et écrit dans les logs le canal attendu : rouge, vert, bleu, blanc chaud, blanc froid, éteint. Si la bande montre autre chose, l'ordre diffère : changer `STRIP_WHITES` dans `firmware/src/main.rs` (ou l'ordre RGB dans `ws2805`).
+- **Ordre des couleurs de la bande reçue : vert, rouge, bleu** (`ColorOrder::Grb`), et non rouge, vert, bleu comme le dit la fiche technique : au test des canaux du 2026-12-06, le rouge s'affichait en vert et inversement. Blancs dans l'ordre de la fiche : **W1 = blanc chaud**, W2 = blanc froid (`WhiteOrder::WarmFirst`). Les 30 pixels (1,5 m) s'allument bien.
+- **Test des canaux :** le firmware allume toute la bande un canal à la fois, 1 s chacun (~25 %), et écrit dans les logs le canal attendu : rouge, vert, bleu, blanc chaud, blanc froid, éteint. Si la bande montre autre chose, l'ordre diffère : changer `STRIP_ORDER` dans `firmware/src/main.rs` (`colors` pour R, G, B, `whites` pour les deux blancs).
 
 ## Pièges connus
 

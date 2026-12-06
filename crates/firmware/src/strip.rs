@@ -13,12 +13,13 @@ use esp_hal::Async;
 use esp_hal::spi::Error;
 use esp_hal::spi::master::SpiDma;
 use led_core::Rgbcct;
-use ws2805::{WhiteOrder, spi, strip_bytes};
+use ws2805::{PixelOrder, spi, strip_bytes};
 
 /// A WS2805 strip.
 pub struct Strip<'d> {
     spi: SpiDma<'d, Async>,
-    whites: WhiteOrder,
+    /// The order of each pixel's bytes, which depends on the strip maker.
+    order: PixelOrder,
     /// Where each frame is encoded before the DMA sends it.
     buffer: &'static mut [u8],
 }
@@ -27,12 +28,8 @@ impl<'d> Strip<'d> {
     /// `spi` must send at `ws2805::spi::SPI_FREQUENCY_HZ`, its data pin
     /// (MOSI) wired through the level shifter to the strip's DIN. `buffer`
     /// must hold at least `ws2805::spi::buffer_len(number of pixels)` bytes.
-    pub fn new(spi: SpiDma<'d, Async>, whites: WhiteOrder, buffer: &'static mut [u8]) -> Self {
-        Self {
-            spi,
-            whites,
-            buffer,
-        }
+    pub fn new(spi: SpiDma<'d, Async>, order: PixelOrder, buffer: &'static mut [u8]) -> Self {
+        Self { spi, order, buffer }
     }
 
     /// How many pixels the buffer can hold.
@@ -60,7 +57,7 @@ impl<'d> Strip<'d> {
 
     /// Encodes `pixels` into the buffer and lets the DMA send it.
     async fn send(&mut self, pixels: impl Iterator<Item = Rgbcct>) -> Result<(), Error> {
-        let used = spi::fill(self.buffer, strip_bytes(pixels, self.whites));
+        let used = spi::fill(self.buffer, strip_bytes(pixels, self.order));
         self.spi.write_async(&self.buffer[..used]).await
     }
 }

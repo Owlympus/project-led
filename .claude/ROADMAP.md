@@ -1,7 +1,7 @@
 # Feuille de route
 
-**Statut actuel :** la carte est arrivée (2026-11-19) : le firmware tourne, la lampe est appairée avec l'app Maison et se pilote depuis l'iPhone (allumage, luminosité, ambiances). Toutes les étapes jusqu'à 4f sont codées. La bande est branchée sur une plaque d'essai et passe le test des canaux (2026-12-06).
-**Prochaine étape :** tester avec la bande ce qui l'attendait (signaux d'état, ambiances, fondus, couleurs et blancs depuis l'app Maison), puis la lampe autonome sur le LM2596 ; aussi : retour au dernier état après un redémarrage, maintien du bouton 5 s, perte du Wi-Fi. Il manque encore les condensateurs (1000 µF et 100 nF) et les fiches JST SM.
+**Statut actuel :** la carte est arrivée (2026-11-19) : le firmware tourne, la lampe est appairée avec l'app Maison et se pilote depuis l'iPhone (allumage, luminosité, ambiances). Toutes les étapes jusqu'à 4f sont codées. La bande est branchée sur une plaque d'essai et passe le test des canaux (2026-12-06) ; couleurs et blancs depuis l'app Maison corrects, et la lampe tourne seule sur le LM2596, sans le Mac (2026-12-07).
+**Prochaine étape :** tester avec la bande ce qui l'attendait encore (signaux d'état, ambiances, fondus) ; aussi : retour au dernier état après un redémarrage, maintien du bouton 5 s, perte du Wi-Fi. Il manque encore les condensateurs (1000 µF et 100 nF) et les fiches JST SM.
 
 ## Étapes
 
@@ -15,7 +15,7 @@
   - [x] Correction gamma 2.2 (`gamma8`, `gamma_corrected`), appliquée en dernier avant la bande
   - [x] Transitions douces (`Transition`, avec `Easing` linéaire ou ease-in-out)
   - [x] Tests unitaires (`cargo test -p led_core`)
-- [ ] **2. Piloter la bande depuis le C6**
+- [x] **2. Piloter la bande depuis le C6**
   - [x] Ajouter la cible `riscv32imac-unknown-none-elf` (`rustup`), installer `espflash` et `esp-generate` (pas besoin d'`espup` : il ne sert qu'aux puces Xtensa, pas au C6 qui est RISC-V)
   - [x] Créer le crate `firmware` (Embassy, logs par USB, `led_core` qui tourne sur la puce), hors workspace (ADR-0007)
   - [x] Premier flash sur la carte (2026-11-19) : ESP32-C6 v0.2, **8 Mo** confirmés ; `cargo run` démarre sans erreur
@@ -34,7 +34,8 @@
     - [x] `led_core::LightState` : allumage, luminosité, couleur (teinte/saturation ou température) → pixel, et conversions des échelles Matter (`matter_scale`)
     - [x] `matter.rs` : lampe *Extended Color Light* (Level Control, Color Control, Identify, Scenes) ; la bande suit un `LightState` ; compilé, pas encore testé sur la carte
     - [x] Transitions faites par `rs-matter`, lissées par la bande (ADR-0010 ; 200 ms depuis le 2026-11-20, `SMOOTHING_MS`)
-  - [ ] Sur la vraie carte : luminosité, couleurs et blancs depuis l'app Maison
+  - [x] Sur la vraie carte : luminosité, couleurs et blancs depuis l'app Maison (2026-12-07, avec la bande)
+  - [x] Lampe autonome : bande et carte alimentées par le LM2596, sans le Mac (2026-12-07)
   - [x] **4c.** Mémorisation de l'appairage et du dernier état en flash : partition NVS, `SeqMapKvBlobStore` (ADR-0011)
   - [x] Sur la vraie carte : la lampe reste appairée après un redémarrage et après un reflash (2026-11-25 : 2 *fabrics* relues, abonnement repris, connexion à l'Apple TV en ~7 s)
   - [ ] Sur la vraie carte : la lampe revient à son dernier état (allumée, couleur, luminosité) après un redémarrage

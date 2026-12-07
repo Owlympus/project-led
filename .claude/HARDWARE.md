@@ -6,7 +6,7 @@
 |---|---|---|
 | Microcontrôleur | **Waveshare ESP32-C6-DEV-KIT-N8** (module ESP32-C6-WROOM-1, 8 Mo de flash), voir ci-dessous | ✅ commandé |
 | Bande LED | **SEZO WS2805 RGBCCT** (AliExpress), DC12V, IP30, 3 m : 60 LEDs/m, **1 puce pour 3 LEDs** (20 pixels/m, soit **30 pixels** sur 1,5 m, coupe tous les 50 mm), **15 W/m**, ruban de 10 mm, blancs **3000 K / 6500 K** (photos de l'annonce), connecteur JST SM 4 broches | ✅ reçue, testée sur la plaque d'essai (2026-12-06) |
-| Alimentation | LED driver ultra-mince **12 V 36 W** (3 A), 230 V raccordé au bornier : 1,5 m × 15 W/m = 22,5 W au maximum, ~40 % de marge | ✅ reçue (2026-12-06) |
+| Alimentation | LED driver ultra-mince **12 V 36 W** (3 A), 230 V raccordé au bornier : 1,5 m × 15 W/m = 22,5 W au maximum, ~40 % de marge | ✅ reçue (2026-12-06) ; pour le banc d'essai : la lampe finale prendra un bloc 12 V externe avec cordon (ADR-0018) |
 | Abaisseur de tension | Module **LM2596** réglable (entrée 3 à 40 V, sortie 1,5 à 35 V), sortie **réglée à 5,0 V au multimètre avant de brancher la carte** : 12 V → 5 V pour l'ESP32 et le 74AHCT125 | ✅ acheté |
 | Adaptateur de niveau | **74AHCT125** en DIP-14, alimenté en 5 V, sur la ligne de données (brochage dans *Câblage*) | ✅ reçu, testé (2026-12-06) |
 | Résistance | ~330 Ω en série sur la ligne de données | ✅ en place |

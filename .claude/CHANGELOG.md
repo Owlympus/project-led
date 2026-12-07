@@ -10,6 +10,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 - 2026-11-17 : nettoyage : fichiers du simulateur Wokwi (`wokwi.toml`, `diagram.json`, inutiles sans simulation Bluetooth ni de WS2805) ; dépendances inutilisées du firmware (`critical-section`, `portable-atomic`, `tinyrlibc`) ; mentions périmées dans `CLAUDE.md`, `HARDWARE.md`, le ROADMAP et un commentaire de `matter.rs`.
 
 ### Modifié
+- 2026-12-07 : **ADR-0018** : la lampe est alimentée par un bloc 12 V externe, sur le cordon ; aucune partie en 230 V dans la lampe. ROADMAP : nouvelle étape 6 (circuit imprimé pour remplacer la plaque d'essai) ; `HARDWARE.md` et index des ADR à jour.
 - 2026-12-07 : **essais sur la carte** : luminosité, couleurs et blancs depuis l'app Maison corrects avec la bande ; la lampe tourne seule sur le LM2596, sans le Mac. ROADMAP à jour (et étape 2 cochée, toutes ses sous-étapes l'étaient déjà).
 - 2026-12-07 : **page web de test abandonnée** : l'app Maison montre déjà l'état et les ambiances, et le débogage passera par la **prise USB-C, accessible à l'arrière de la lampe** (contrainte du boîtier). ROADMAP et `HARDWARE.md` à jour ; au passage, la LED de la carte sur GPIO8 notée comme confirmée dans `HARDWARE.md`.
 - 2026-12-07 : **Apple TV identifiée** : 4K 3ᵉ génération 128 Go avec Ethernet (A2843), routeur de bordure Thread ; Matter sur Thread est donc possible avec la C6. `HARDWARE.md`, ADR-0004 et question ouverte du ROADMAP à jour.

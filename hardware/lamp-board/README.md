@@ -208,7 +208,9 @@ Règles minimales réglées pour un fabricant courant à deux couches (pistes et
 - parité avec le schéma : **0 différence** ;
 - 111 connexions « non routées » : normal, ce sont les pistes à tracer ;
 - 2 erreurs dans l'empreinte de la prise USB-C elle-même (0,185 mm entre deux pastilles de masse et un trou de fixation, pour 0,2 mm demandés) : à revoir avec l'empreinte de la prise réellement choisie ;
-- quelques avertissements de sérigraphie coupée par le bord (prises qui dépassent) : sans conséquence.
+- des avertissements de sérigraphie (textes qui se chevauchent ou coupés par le bord, là où les prises dépassent) : sans conséquence, à ranger pendant le routage.
+
+**Attention :** KiCad réenregistre le projet (`.kicad_pro`) en se fermant. Ne pas modifier ces fichiers hors de KiCad pendant qu'il les a ouverts (fichiers `~*.lck` présents), sinon ses réglages en mémoire écrasent les modifications.
 
 ```bash
 kicad-cli pcb drc --schematic-parity lamp-board.kicad_pcb

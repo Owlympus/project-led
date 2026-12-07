@@ -54,6 +54,11 @@
     - [x] Quatrième ambiance, **Va-et-vient** (2026-12-06) : une lumière qui balaie la barre, d'une nouvelle couleur à chaque aller-retour (endpoint 5)
   - [ ] Sur la vraie carte : les tuiles dans l'app Maison, leur renommage, les règles (une seule ambiance, couleur qui la quitte…)
 - [ ] **5. Boîtier** : tube acrylique, diffusion, dissipation thermique
+- [ ] **6. Circuit imprimé** pour remplacer la plaque d'essai
+  - [x] Alimentation : bloc 12 V externe sur le cordon, pas de 230 V dans la lampe (ADR-0018)
+  - [ ] Carte porteuse (petite carte C6 enfichée) ou puce directement sur la carte ? Schéma en fichier KiCad direct ou en code (atopile) ?
+  - [ ] Liste des composants et des liaisons, brochages vérifiés dans les fiches techniques
+  - [ ] Schéma, routage dans KiCad (ERC, DRC), commande
 
 ## Relecture du code (après les premiers essais)
 

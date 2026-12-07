@@ -1,0 +1,138 @@
+# Carte de la lampe : fiche de conception
+
+Circuit imprimé de la lampe ([ADR-0019](../../.claude/decisions/0019-circuit-imprime-puce-sur-la-carte.md)), alimenté par un bloc 12 V externe ([ADR-0018](../../.claude/decisions/0018-alimentation-externe-12v.md)).
+
+**Statut : proposition, à relire.** Les références de composants ne sont pas encore décidées ; chaque valeur marquée « à vérifier » doit être contrôlée dans la fiche technique avant le schéma KiCad.
+
+## Vue d'ensemble
+
+```
+                 ┌──────── bornier bande : +12 V ───────────────────────────────┐
+jack 12 V ─► fusible ─► anti-inversion ─► +12V ─┬─ 1000 µF                    │
+             réarmable   (MOSFET P)      + TVS  │                              ▼
+                                                └─► abaisseur ─► +5V_BUCK ─┬─► 74AHCT1G125 ─► 330 Ω ─► DIN bande
+                                                    12 V → 5 V             │        ▲
+                                                                           │      GPIO2
+                                       USB-C VBUS ─► diode ─┐              │
+                                                            ├─► +5V_SYS ◄──┘ diode
+                                                            ▼
+                                                    régulateur 3,3 V ─► +3V3 ─► ESP32-C6-MINI-1
+                                                                                 ├─ GPIO12/13 ◄─► USB-C D−/D+
+                                                                                 ├─ GPIO3 ◄── bouton tactile
+                                                                                 └─ EN / GPIO9 ◄── Reset / Boot
+```
+
+Points clés :
+- **Toute la carte est en basse tension** (12 V au plus).
+- **Le 5 V a deux sources possibles** : l'abaisseur (lampe branchée) et l'USB-C (débogage). Une diode sur chacune empêche le 5 V de l'abaisseur de remonter dans le Mac, et inversement. On peut donc brancher l'USB pendant que la lampe est alimentée : c'était interdit avec la carte de développement (`HARDWARE.md`, « trois alimentations mutuellement exclusives »).
+- **L'adaptateur de niveau est alimenté par l'abaisseur seul** (avant la diode) : il a ses 5 V pleins, et il n'a de toute façon rien à faire sans le 12 V de la bande. Sur l'USB seul, la puce démarre mais la bande reste éteinte, ce qui est normal.
+
+## Blocs et composants proposés
+
+### 1. Entrée 12 V
+
+| Rôle | Proposition | Notes |
+|---|---|---|
+| Prise | Jack **5,5 × 2,1 mm**, traversant, centre positif | Standard des blocs 12 V (ADR-0018, à confirmer) |
+| Fusible | **Fusible réarmable** (PTC), ~2,5 à 3 A de courant de maintien, ≥ 16 V | Bande : 22,5 W max → 1,9 A ; reste de la carte < 0,3 A |
+| Anti-inversion | **MOSFET canal P** (≥ 20 V, ≥ 5 A, V<sub>GS</sub> max ±20 V, ex. famille AO4407), grille à la masse par une résistance | Presque aucune perte, contrairement à une diode (~0,8 W perdus à 2 A). V<sub>GS</sub> ±20 V : à 12 V, un MOSFET limité à ±12 V serait à sa limite |
+| Surtension | **Diode TVS** SMBJ15A (15 V de tension de veille) | Pointes à la connexion du bloc |
+| Réserve de la bande | **1000 µF / 25 V**, électrolytique traversant | 16 V minimum ; 25 V pour la marge |
+
+Pistes du +12 V et de la masse de la bande **larges** (≥ 1,5 mm en cuivre 35 µm pour ~2 A, à recalculer avec un calculateur de largeur de piste).
+
+### 2. Abaisseur 12 V → 5 V
+
+| Rôle | Proposition | Notes |
+|---|---|---|
+| Circuit | **AP63205** (Diodes Inc.), sortie **fixe 5 V**, 2 A, entrée 3,8 à 32 V, boîtier TSOT-23-6 | Sortie fixe : pas de pont de résistances, rien à régler |
+| Entrée | 10 µF / 25 V céramique + 100 nF, au plus près | Fiche technique |
+| Inductance | **4,7 µH** (la carte d'évaluation utilise aussi 6,8 µH) | Courant de saturation > 2 A ; à vérifier dans la dernière révision de la fiche |
+| Sortie | **2 × 22 µF** céramique X5R / X7R (≥ 44 µF au total, recommandé) | Fiche technique |
+| Amorçage (BST) | 100 nF entre BST et SW | Fiche technique |
+| Activation (EN) | Reliée à l'entrée 12 V | Toujours en marche |
+
+Besoin réel : ~0,5 A au plus (puce en émission Wi-Fi, ~0,35 A en pointe, plus le régulateur et l'adaptateur de niveau). 2 A laisse beaucoup de marge.
+
+Sources : [fiche technique AP63200/01/03/05](https://cdn.sparkfun.com/assets/e/3/d/9/d/AP63200-AP63201-AP63203-AP63205.pdf), [guide de la carte d'évaluation AP63205](https://www.diodes.com/assets/Evaluation-Boards/AP63205-EVB-User-Guide.pdf).
+
+### 3. Alimentation 5 V commune et 3,3 V
+
+| Rôle | Proposition | Notes |
+|---|---|---|
+| Diodes du 5 V | 2 **diodes Schottky** ~1 A (ex. famille SS14) : abaisseur → +5V_SYS et VBUS → +5V_SYS | Chute ~0,3 à 0,4 V : +5V_SYS ≈ 4,6 V, suffisant pour le régulateur 3,3 V |
+| Régulateur 3,3 V | **Régulateur linéaire 600 mA** à faible chute (ex. AP2112K-3.3) | Espressif recommande ≥ 500 mA pour la puce ; à vérifier |
+| Condensateurs | 1 µF en entrée et en sortie du régulateur (fiche technique), plus 10 µF + 100 nF près du module | |
+
+### 4. Module ESP32-C6
+
+| Rôle | Proposition | Notes |
+|---|---|---|
+| Module | **ESP32-C6-MINI-1** (antenne intégrée, 4 Mo de flash) | ~13 × 17 mm. Variante MINI-1U pour une antenne externe, si le boîtier l'exige |
+| Antenne | Au **bord de la carte**, sans cuivre ni composant dessous ni autour (dimensions dans la fiche du module) | Pas de métal autour dans le boîtier non plus |
+| EN (reset) | 10 kΩ vers +3V3, 1 µF vers la masse, **bouton Reset** vers la masse | Valeurs des recommandations d'Espressif, à vérifier avec le schéma de référence du module |
+| GPIO9 (Boot) | **Bouton Boot** vers la masse ; résistance de tirage vers +3V3 | Broche de démarrage : à l'état haut au démarrage pour lancer le programme |
+| GPIO8 | Résistance de tirage vers +3V3 | Broche de démarrage : doit être haute pour le mode téléchargement. À vérifier dans le tableau des broches de démarrage de la fiche du module |
+| GPIO4, 5, 15 | Laissées libres | Autres broches de démarrage |
+
+Le flash et les logs passent par l'**USB natif** de la puce (USB Serial/JTAG) : pas de puce de conversion USB-série. `espflash` sait redémarrer la puce en mode téléchargement par l'USB ; les boutons ne servent qu'en secours.
+
+Sources : [fiche du module ESP32-C6-MINI-1](https://documentation.espressif.com/esp32-c6-mini-1_mini-1u_datasheet_en.pdf), [liste de contrôle de schéma d'Espressif](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c6/schematic-checklist.html), [schéma de la DevKitM-1](https://dl.espressif.com/dl/schematics/esp32-c6-devkitm-1-schematics.pdf).
+
+### 5. USB-C (débogage)
+
+| Rôle | Proposition | Notes |
+|---|---|---|
+| Prise | USB-C femelle 16 broches, montage en surface | Posée par le fabricant |
+| CC1, CC2 | **5,1 kΩ** chacune vers la masse | Pour que le Mac fournisse le 5 V |
+| D+ / D− | GPIO13 (D+) et GPIO12 (D−), en reliant les deux rangées de la prise | La prise USB-C est réversible |
+| Protection | Protection contre les décharges électrostatiques sur D+ / D− et VBUS (ex. USBLC6-2SC6) | La prise est à l'extérieur de la lampe |
+
+### 6. Bande
+
+| Rôle | Proposition | Notes |
+|---|---|---|
+| Adaptateur de niveau | **74AHCT1G125** (une seule porte, SOT-23-5), alimenté par +5V_BUCK, 100 nF au plus près ; OE à la masse | Remplace le 74AHCT125 à quatre portes |
+| Résistance série | 330 Ω entre la sortie et DIN | Comme sur la plaque d'essai |
+| Connecteur | **Bornier 4 points** (ou connecteur JST), dans l'ordre de la bande : +12 V, DIN, BIN, GND | BIN relié à la masse sur la carte (comme aujourd'hui). Le câble de la bande se termine en JST SM : prévoir l'adaptation |
+
+### 7. Bouton tactile
+
+| Rôle | Proposition | Notes |
+|---|---|---|
+| Connecteur | 3 points : +3V3, sortie → GPIO3, GND | Pour le module TTP223 actuel, placé là où on touche la lampe. Le firmware garde son tirage interne vers la masse |
+
+### Pas sur la carte (pour l'instant)
+
+- **LED d'état de la carte** (WS2812 sur GPIO8) : inutile dans un tube, la bande affiche déjà les signaux d'état. Le firmware peut continuer à l'envoyer sans rien de branché. À rediscuter.
+- **Trous de fixation** : dépendent du boîtier (étape 5).
+
+## Liaisons (« netlist »)
+
+| Signal | Relie |
+|---|---|
+| `VIN_RAW` | Jack (+) → fusible |
+| `VIN_FUSED` | Fusible → MOSFET anti-inversion |
+| `+12V` | MOSFET → TVS, 1000 µF, entrée AP63205 (VIN, EN), bornier bande +12 V |
+| `SW` | AP63205 SW → inductance, condensateur d'amorçage |
+| `+5V_BUCK` | Inductance → 2 × 22 µF, FB de l'AP63205, VCC du 74AHCT1G125, diode Schottky → `+5V_SYS` |
+| `VBUS` | USB-C VBUS → protection, diode Schottky → `+5V_SYS` |
+| `+5V_SYS` | Les deux diodes → entrée du régulateur 3,3 V |
+| `+3V3` | Sortie du régulateur → module 3V3, tirages de EN, GPIO8, GPIO9, connecteur du bouton |
+| `EN` | Module EN → 10 kΩ, 1 µF, bouton Reset |
+| `GPIO9` | Module → bouton Boot, tirage |
+| `GPIO2` | Module → entrée A du 74AHCT1G125 |
+| `STRIP_DIN` | Sortie Y du 74AHCT1G125 → 330 Ω → bornier DIN |
+| `GPIO3` | Module → connecteur du bouton tactile |
+| `USB_DP` / `USB_DN` | Module GPIO13 / GPIO12 → protection → USB-C D+ / D− |
+| `CC1` / `CC2` | USB-C → 5,1 kΩ → GND |
+| `GND` | Commune : jack (−), bande GND et BIN, USB-C, tout le reste ; plan de masse sur une face |
+
+## À faire
+
+- [ ] Relire cette fiche (propriétaire)
+- [ ] Installer KiCad et la bibliothèque d'Espressif
+- [ ] Vérifier chaque « à vérifier » dans les fiches techniques, choisir les références exactes (disponibles chez le fabricant de cartes)
+- [ ] Écrire le schéma (`lamp-board.kicad_sch`), passer le contrôle électrique (ERC)
+- [ ] Taille de la carte selon le boîtier ; routage, contrôle des règles de fabrication (DRC)
+- [ ] Firmware : vérifier la table des partitions avec 4 Mo de flash

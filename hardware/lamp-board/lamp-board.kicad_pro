@@ -1,0 +1,14 @@
+{
+  "meta": {
+    "filename": "lamp-board.kicad_pro",
+    "version": 3
+  },
+  "sheets": [
+    [
+      "9ad76c01-4bd1-59c0-8d31-47b860dda49a",
+      "Root"
+    ]
+  ],
+  "boards": [],
+  "text_variables": {}
+}

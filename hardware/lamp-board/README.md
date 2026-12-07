@@ -2,7 +2,7 @@
 
 Circuit imprimé de la lampe ([ADR-0019](../../.claude/decisions/0019-circuit-imprime-puce-sur-la-carte.md)), alimenté par un bloc 12 V externe ([ADR-0018](../../.claude/decisions/0018-alimentation-externe-12v.md)).
 
-**Statut : proposition, à relire.** Les références de composants ne sont pas encore décidées ; chaque valeur marquée « à vérifier » doit être contrôlée dans la fiche technique avant le schéma KiCad.
+**Statut : proposition, à relire.** Premier jet du schéma dans `lamp-board.kicad_sch` (section *Schéma*). Les références de composants ne sont pas encore décidées ; chaque valeur marquée « à vérifier » doit être contrôlée dans la fiche technique avant le schéma KiCad.
 
 ## Vue d'ensemble
 
@@ -128,11 +128,64 @@ Sources : [fiche du module ESP32-C6-MINI-1](https://documentation.espressif.com/
 | `CC1` / `CC2` | USB-C → 5,1 kΩ → GND |
 | `GND` | Commune : jack (−), bande GND et BIN, USB-C, tout le reste ; plan de masse sur une face |
 
+## Schéma (première version, 2026-12-07)
+
+- `lamp-board.kicad_pro` / `lamp-board.kicad_sch` : le projet KiCad (KiCad 10), sur une page A3 en 7 blocs numérotés comme cette fiche.
+- `lamp-board.pdf` : le même schéma en PDF, pour le relire sans KiCad (ou sur GitHub). À réexporter après chaque changement :
+
+  ```bash
+  kicad-cli sch export pdf -o lamp-board.pdf lamp-board.kicad_sch
+  ```
+
+- Chaque broche est reliée à son signal par une **étiquette** (le nom du signal) au bout d'un petit fil : deux étiquettes du même nom sont reliées, comme si un fil les joignait. Les broches inutilisées du module portent une croix (« non connectée »).
+- Les symboles et empreintes viennent des **bibliothèques officielles de KiCad 10** (le module est dans `RF_Module`) ; ils sont copiés dans le fichier du schéma, qui s'ouvre donc même sans elles.
+- Les cinq symboles `PWR_FLAG` ne sont pas des composants : ils disent au contrôle électrique que ces alimentations sont bien fournies (par un connecteur, un MOSFET ou une diode, que KiCad ne reconnaît pas comme des sources).
+
+**Contrôle électrique (ERC) : 0 erreur, 0 avertissement.** Pour le relancer :
+
+```bash
+kicad-cli sch erc --severity-all lamp-board.kicad_sch
+```
+
+La liste des liaisons exportée par KiCad (`kicad-cli sch export netlist`) a aussi été comparée signal par signal à la section *Liaisons* ci-dessus : 22 signaux, identiques.
+
+### Références retenues pour ce premier jet
+
+Toutes **à vérifier** (fiche technique, puis disponibilité chez le fabricant de cartes) avant le routage :
+
+| Repère | Valeur / référence | Empreinte | Point à vérifier |
+|---|---|---|---|
+| J1 | Jack 5,5 × 2,1 mm | `BarrelJack_Horizontal` (générique) | Empreinte de la prise réellement choisie ; **quelle broche est le centre (+)** |
+| F1 | Fusible réarmable, 2,5 A de maintien, 16 V | 1812 | Référence exacte, courant de déclenchement |
+| Q1 | **AO3407A** (MOSFET P, SOT-23, −30 V, V<sub>GS</sub> ±20 V) | SOT-23 | Courant et résistance à 2 A ; brochage G-S-D |
+| R1 | 10 kΩ (grille de Q1 vers la masse) | 0603 | |
+| D1 | **SMBJ15CA** (TVS bidirectionnelle) | SMB | |
+| C1 | 1000 µF / 25 V | radial 10 mm, pas de 5 mm | Hauteur dans le boîtier |
+| J3 | Bornier 4 points, pas de 5,08 mm | Phoenix MKDS 1,5 | Ou un connecteur JST ; adaptation au JST SM de la bande |
+| U1 | **AP63205WU** | TSOT-23-6 | Valeurs de la dernière révision de la fiche |
+| L1 | 4,7 µH, 3 A | 5 × 5 mm (FNR5040S) | Courant de saturation, résistance |
+| C2 / C3 / C4 | 10 µF 25 V / 100 nF 50 V / 100 nF | 1206 / 0603 / 0603 | |
+| C5, C6 | 22 µF 16 V | 1206 | |
+| D2, D3 | **SS14** (Schottky 1 A, 40 V) | SMA | |
+| U2 | **AP2112K-3.3** | SOT-23-5 | Courant en pointe du module |
+| C7, C8 | 1 µF | 0603 | |
+| U3 | **ESP32-C6-MINI-1** (4 Mo) | `RF_Module:ESP32-C6-MINI-1` | Zone sans cuivre de l'antenne |
+| C9, C10, C11 | 10 µF, 100 nF, 1 µF | 0805, 0603, 0603 | Valeurs du schéma de référence du module |
+| R2, R3, R4 | 10 kΩ (EN, GPIO9, GPIO8) | 0603 | Tirage de GPIO8 et GPIO9 : tableau des broches de démarrage |
+| SW1, SW2 | Boutons Reset, Boot | CK KMR2 | Accessibilité dans le boîtier |
+| J2 | Prise USB-C 16 broches | HCTL HC-TYPE-C-16P-01A | Disponible et posée par le fabricant |
+| R5, R6 | 5,1 kΩ (CC1, CC2) | 0603 | |
+| U4 | **USBLC6-2SC6** | SOT-23-6 | |
+| U5 | **74AHCT1G125** | SOT-23-5 | |
+| C12 | 100 nF | 0603 | |
+| R7 | 330 Ω | 0603 | |
+| J4 | Connecteur 3 points pour le TTP223 | JST PH 2 mm | |
+
 ## À faire
 
-- [ ] Relire cette fiche (propriétaire)
-- [ ] Installer KiCad et la bibliothèque d'Espressif
+- [ ] Relire cette fiche et le schéma (propriétaire)
+- [x] Installer KiCad et la bibliothèque d'Espressif (2026-12-07 ; finalement, tout vient des bibliothèques officielles)
 - [ ] Vérifier chaque « à vérifier » dans les fiches techniques, choisir les références exactes (disponibles chez le fabricant de cartes)
-- [ ] Écrire le schéma (`lamp-board.kicad_sch`), passer le contrôle électrique (ERC)
+- [x] Écrire le schéma (`lamp-board.kicad_sch`), passer le contrôle électrique (ERC) : 0 erreur (2026-12-07)
 - [ ] Taille de la carte selon le boîtier ; routage, contrôle des règles de fabrication (DRC)
 - [ ] Firmware : vérifier la table des partitions avec 4 Mo de flash

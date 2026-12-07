@@ -49,7 +49,7 @@ Pendant le dev, la carte est alimentée **par l'USB** et la bande par le 12 V. L
 ## Côté maison
 
 - iPhone sous iOS 16.1 ou plus
-- **Apple TV 4K** comme concentrateur (✅ en ma possession, génération à confirmer)
+- **Apple TV 4K** comme concentrateur (✅ en ma possession) : 3ᵉ génération 128 Go avec Ethernet, modèle **A2843**, routeur de bordure **Thread**
 - Wi-Fi 2,4 GHz
 
 ## Câblage

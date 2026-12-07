@@ -75,7 +75,7 @@
 
 - Bande reçue : consommation réelle en W/m ? (annoncée : 15 W/m, alimentation de 36 W commandée)
 - Températures réelles des blancs de la bande : 3000 K / 6500 K d'après l'annonce (`STRIP_WHITE_CHANNELS`) ; à comparer à l'œil avec une ampoule connue ?
-- Génération de l'Apple TV 4K (Thread possible ou non) ?
+- ~~Génération de l'Apple TV 4K (Thread possible ou non) ?~~ 3ᵉ génération 128 Go avec Ethernet (A2843, 2026-12-07) : routeur de bordure Thread, donc **Matter sur Thread possible** avec la C6, sans autre matériel. Les lampes restent en Wi-Fi pour l'instant : Thread n'aiderait pas à synchroniser les ambiances entre lampes, il faudra de toute façon un canal à nous (cf. projet master/slave).
 - Boîtier pas encore défini (tube acrylique, pièces imprimées en 3D, lest dans le pied…). Seule contrainte connue : pas de métal autour de l'antenne.
 - L'app Maison envoie-t-elle les couleurs en teinte/saturation ou en XY ? (Les deux sont gérés, XY via `rs-matter`.) Accepte-t-elle la lampe sans le cluster Groups (ADR-0010) ?
 - Lampe finale : la C6-Zero (4 Mo) suffit-elle pour le firmware Matter ? (A priori oui : 2,08 Mo en `--release` le 2026-11-25.)

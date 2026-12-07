@@ -181,11 +181,54 @@ Toutes **à vérifier** (fiche technique, puis disponibilité chez le fabricant 
 | R7 | 330 Ω | 0603 | |
 | J4 | Connecteur 3 points pour le TTP223 | JST PH 2 mm | |
 
+## Circuit imprimé (préparé, pas encore routé, 2026-12-07)
+
+![Vue de dessus de la carte préparée](lamp-board-top.png)
+
+`lamp-board.kicad_pcb` contient les 36 empreintes, reliées au schéma (« Mettre à jour le PCB depuis le schéma », F8, les retrouvera), placées par bloc :
+
+- **Contour provisoire de 80 × 30 mm** : il dépend du boîtier (étape 5), à reprendre quand il sera défini.
+- **Bord gauche = arrière de la lampe** : prise jack (J1) et prise USB-C (J2), tournées vers l'extérieur.
+- **Bord droit** : le module, antenne au ras du bord. La zone interdite de l'antenne (dessinée dans l'empreinte) déborde de la carte, comme le veut Espressif ; rien n'est placé dedans.
+- **Bord du bas** : le bornier de la bande (J3), câbles vers l'extérieur ; à vérifier dans la vue 3D de KiCad (Alt+3) que l'entrée des fils est bien de ce côté.
+- Entre les deux : protection d'entrée et 1000 µF à gauche, abaisseur au milieu, 5 V / 3,3 V puis découplage et boutons autour du module, adaptateur de niveau près du bornier.
+- **Plan de masse** (GND) sur toute la face arrière.
+
+**Classes de pistes** (dans le projet, *Fichier → Configuration de la carte → Classes d'équipotentielles*) :
+
+| Classe | Signaux | Largeur | Isolement |
+|---|---|---|---|
+| `Power_12V` | `VIN_RAW`, `VIN_FUSED`, `+12V` | 1,5 mm | 0,3 mm |
+| `Power` | `GND`, `SW`, `+5V_BUCK`, `+5V_SYS`, `VBUS`, `+3V3` | 0,6 mm | 0,2 mm |
+| `Default` | le reste | 0,25 mm | 0,2 mm |
+
+Règles minimales réglées pour un fabricant courant à deux couches (pistes et isolements ≥ 0,15 mm, vias ≥ 0,5 mm / perçage 0,3 mm, 0,3 mm du bord), un peu au-dessus des limites de JLCPCB.
+
+**Contrôle des règles (DRC), avec comparaison au schéma :**
+- parité avec le schéma : **0 différence** ;
+- 111 connexions « non routées » : normal, ce sont les pistes à tracer ;
+- 2 erreurs dans l'empreinte de la prise USB-C elle-même (0,185 mm entre deux pastilles de masse et un trou de fixation, pour 0,2 mm demandés) : à revoir avec l'empreinte de la prise réellement choisie ;
+- quelques avertissements de sérigraphie coupée par le bord (prises qui dépassent) : sans conséquence.
+
+```bash
+kicad-cli pcb drc --schematic-parity lamp-board.kicad_pcb
+```
+
+### Conseils pour le routage
+
+- Commencer par l'**abaisseur** : boucle d'entrée (C2, C3, U1) et nœud `SW` (U1 → L1, C4) **les plus courts possible**, condensateurs de sortie juste après L1. C'est la partie la plus sensible de la carte.
+- Le **12 V de la bande** (J1 → F1 → Q1 → C1 → J3) en pistes larges (classe `Power_12V`), et retour par le plan de masse.
+- **USB** : D+ et D− côte à côte, de même longueur à peu près, sans via si possible. En USB pleine vitesse (12 Mbit/s), la longueur (~60 mm) n'est pas un problème.
+- Découplage du module (C9, C10) au plus près de sa broche 3V3.
+- Ni piste ni cuivre dans la zone de l'antenne.
+- Après le routage : remplir les zones (touche B), relancer le DRC.
+
 ## À faire
 
 - [ ] Relire cette fiche et le schéma (propriétaire)
 - [x] Installer KiCad et la bibliothèque d'Espressif (2026-12-07 ; finalement, tout vient des bibliothèques officielles)
 - [ ] Vérifier chaque « à vérifier » dans les fiches techniques, choisir les références exactes (disponibles chez le fabricant de cartes)
 - [x] Écrire le schéma (`lamp-board.kicad_sch`), passer le contrôle électrique (ERC) : 0 erreur (2026-12-07)
+- [x] Préparer le circuit imprimé : empreintes, contour provisoire, placement par bloc, plan de masse, classes de pistes (2026-12-07)
 - [ ] Taille de la carte selon le boîtier ; routage, contrôle des règles de fabrication (DRC)
 - [ ] Firmware : vérifier la table des partitions avec 4 Mo de flash

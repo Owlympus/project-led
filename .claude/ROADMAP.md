@@ -61,6 +61,7 @@
   - [ ] Relecture de la fiche, références exactes des composants, brochages vérifiés dans les fiches techniques
   - [x] Installer KiCad et la bibliothèque d'Espressif (2026-12-07)
   - [x] Premier jet du schéma (`hardware/lamp-board/lamp-board.kicad_sch`) : 0 erreur au contrôle électrique, liaisons vérifiées (2026-12-07)
+  - [x] Circuit imprimé préparé : empreintes, contour provisoire 80 × 30 mm, placement par bloc, plan de masse, classes de pistes ; parité avec le schéma vérifiée (2026-12-07)
   - [ ] Routage dans KiCad (DRC), commande
 
 ## Relecture du code (après les premiers essais)

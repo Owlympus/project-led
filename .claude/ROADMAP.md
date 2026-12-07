@@ -1,7 +1,7 @@
 # Feuille de route
 
-**Statut actuel :** la carte est arrivée (2026-11-19) : le firmware tourne, la lampe est appairée avec l'app Maison et se pilote depuis l'iPhone (allumage, luminosité, ambiances). Toutes les étapes jusqu'à 4f sont codées. La bande est branchée sur une plaque d'essai et passe le test des canaux (2026-12-06).
-**Prochaine étape :** tester avec la bande ce qui l'attendait (signaux d'état, ambiances, fondus, couleurs et blancs depuis l'app Maison), puis la lampe autonome sur le LM2596 ; aussi : retour au dernier état après un redémarrage, maintien du bouton 5 s, perte du Wi-Fi. Il manque encore les condensateurs (1000 µF et 100 nF) et les fiches JST SM.
+**Statut actuel :** la carte est arrivée (2026-11-19) : le firmware tourne, la lampe est appairée avec l'app Maison et se pilote depuis l'iPhone (allumage, luminosité, ambiances). Toutes les étapes jusqu'à 4f sont codées. La bande est branchée sur une plaque d'essai et passe le test des canaux (2026-12-06) ; couleurs et blancs depuis l'app Maison corrects, et la lampe tourne seule sur le LM2596, sans le Mac (2026-12-07).
+**Prochaine étape :** tester avec la bande ce qui l'attendait encore (signaux d'état, ambiances, fondus) ; aussi : retour au dernier état après un redémarrage, maintien du bouton 5 s, perte du Wi-Fi. Il manque encore les condensateurs (1000 µF et 100 nF) et les fiches JST SM.
 
 ## Étapes
 
@@ -15,7 +15,7 @@
   - [x] Correction gamma 2.2 (`gamma8`, `gamma_corrected`), appliquée en dernier avant la bande
   - [x] Transitions douces (`Transition`, avec `Easing` linéaire ou ease-in-out)
   - [x] Tests unitaires (`cargo test -p led_core`)
-- [ ] **2. Piloter la bande depuis le C6**
+- [x] **2. Piloter la bande depuis le C6**
   - [x] Ajouter la cible `riscv32imac-unknown-none-elf` (`rustup`), installer `espflash` et `esp-generate` (pas besoin d'`espup` : il ne sert qu'aux puces Xtensa, pas au C6 qui est RISC-V)
   - [x] Créer le crate `firmware` (Embassy, logs par USB, `led_core` qui tourne sur la puce), hors workspace (ADR-0007)
   - [x] Premier flash sur la carte (2026-11-19) : ESP32-C6 v0.2, **8 Mo** confirmés ; `cargo run` démarre sans erreur
@@ -26,7 +26,6 @@
   - [x] Sur la vraie bande : test des canaux réussi (2026-12-06) ; ordre des couleurs **vert, rouge, bleu** (`PixelOrder`, `ColorOrder::Grb`), blancs dans l'ordre de la fiche, 30 pixels
 - [x] **3. Wi-Fi**
   - [x] Connexion au réseau 2,4 GHz, reconnexion, DHCP (`esp-radio` + `embassy-net`). D'abord avec des identifiants lus à la compilation (ADR-0008), puis repris par Matter (ADR-0009) : `wifi.rs` a été retiré.
-  - [ ] (optionnel) Petite page web de test / débogage
 - [ ] **4. Matter** (lampe visible dans l'app Maison, ADR-0009)
   - [x] **4a.** `rs-matter-embassy` intégré : appairage par QR code via Bluetooth, Wi-Fi fourni par l'iPhone, lampe **On/Off** qui allume la bande en blanc 3000 K avec un fondu (`firmware/src/matter.rs`) ; compilé, pas encore testé sur la carte
   - [x] Sur la vraie carte : appairage avec l'app Maison et allumage / extinction depuis l'iPhone (2026-11-19)
@@ -34,7 +33,8 @@
     - [x] `led_core::LightState` : allumage, luminosité, couleur (teinte/saturation ou température) → pixel, et conversions des échelles Matter (`matter_scale`)
     - [x] `matter.rs` : lampe *Extended Color Light* (Level Control, Color Control, Identify, Scenes) ; la bande suit un `LightState` ; compilé, pas encore testé sur la carte
     - [x] Transitions faites par `rs-matter`, lissées par la bande (ADR-0010 ; 200 ms depuis le 2026-11-20, `SMOOTHING_MS`)
-  - [ ] Sur la vraie carte : luminosité, couleurs et blancs depuis l'app Maison
+  - [x] Sur la vraie carte : luminosité, couleurs et blancs depuis l'app Maison (2026-12-07, avec la bande)
+  - [x] Lampe autonome : bande et carte alimentées par le LM2596, sans le Mac (2026-12-07)
   - [x] **4c.** Mémorisation de l'appairage et du dernier état en flash : partition NVS, `SeqMapKvBlobStore` (ADR-0011)
   - [x] Sur la vraie carte : la lampe reste appairée après un redémarrage et après un reflash (2026-11-25 : 2 *fabrics* relues, abonnement repris, connexion à l'Apple TV en ~7 s)
   - [ ] Sur la vraie carte : la lampe revient à son dernier état (allumée, couleur, luminosité) après un redémarrage
@@ -76,7 +76,7 @@
 - Bande reçue : consommation réelle en W/m ? (annoncée : 15 W/m, alimentation de 36 W commandée)
 - Températures réelles des blancs de la bande : 3000 K / 6500 K d'après l'annonce (`STRIP_WHITE_CHANNELS`) ; à comparer à l'œil avec une ampoule connue ?
 - ~~Génération de l'Apple TV 4K (Thread possible ou non) ?~~ 3ᵉ génération 128 Go avec Ethernet (A2843, 2026-12-07) : routeur de bordure Thread, donc **Matter sur Thread possible** avec la C6, sans autre matériel. Les lampes restent en Wi-Fi pour l'instant : Thread n'aiderait pas à synchroniser les ambiances entre lampes, il faudra de toute façon un canal à nous (cf. projet master/slave).
-- Boîtier pas encore défini (tube acrylique, pièces imprimées en 3D, lest dans le pied…). Seule contrainte connue : pas de métal autour de l'antenne.
+- Boîtier pas encore défini (tube acrylique, pièces imprimées en 3D, lest dans le pied…). Contraintes connues : pas de métal autour de l'antenne, et la **prise USB-C accessible à l'arrière** de la lampe, pour le débogage (logs avec `cargo run`, reflash).
 - L'app Maison envoie-t-elle les couleurs en teinte/saturation ou en XY ? (Les deux sont gérés, XY via `rs-matter`.) Accepte-t-elle la lampe sans le cluster Groups (ADR-0010) ?
 - Lampe finale : la C6-Zero (4 Mo) suffit-elle pour le firmware Matter ? (A priori oui : 2,08 Mo en `--release` le 2026-11-25.)
 - ~~Les 24 Ko de la partition NVS suffisent-ils aux données Matter ?~~ Oui (2026-11-25) : ~3 Ko de données pour 13 clés, dont les 2 *fabrics* (1155 et 1170 octets) et l'abonnement (526 octets). (ADR-0011)
@@ -98,7 +98,7 @@ Matter (et l'app Maison) ne connaît qu'**une couleur par endpoint** : pas de d�
 - **(Fait : étape 4f, ADR-0014.)** **Ambiances prédéfinies** calculées dans la lampe, pixel par pixel (« Coucher de soleil », « Aurore »…), exposées chacune comme un **interrupteur Matter** en plus : utilisables dans les scènes, automatisations et avec Siri. Alternative : le cluster *Mode Select*, si l'app Maison l'affiche (à vérifier).
 - **Effets autour de la couleur choisie** dans Maison (dégradé, vague, respiration), dans `led_core`.
 - **Plusieurs segments = plusieurs endpoints** (ex. 3 zones de 10 pixels) : natif, mais 3 tuiles pour une barre.
-- **Canal à nous** pour le contrôle fin : page web sur la lampe, ou le projet master/slave.
+- **Canal à nous** pour le contrôle fin : le projet master/slave. (Une page web sur la lampe a été écartée le 2026-12-07 : l'app Maison montre déjà l'état et les ambiances, le débogage passe par l'USB-C, et `rs-matter-embassy` ne donne pas accès au TCP sans patch.)
 - Préalable commun : une fonction de rendu « état → 30 pixels » dans `led_core`.
 
 ### Autres idées

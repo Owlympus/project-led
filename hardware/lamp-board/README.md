@@ -151,7 +151,7 @@ La liste des liaisons exportée par KiCad (`kicad-cli sch export netlist`) a aus
 
 ### Références retenues pour ce premier jet
 
-Toutes **à vérifier** (fiche technique, puis disponibilité chez le fabricant de cartes) avant le routage :
+Toutes **à vérifier** (fiche technique, puis disponibilité chez le fabricant de cartes) avant la commande :
 
 | Repère | Valeur / référence | Empreinte | Point à vérifier |
 |---|---|---|---|
@@ -181,9 +181,11 @@ Toutes **à vérifier** (fiche technique, puis disponibilité chez le fabricant 
 | R7 | 330 Ω | 0603 | |
 | J4 | Connecteur 3 points pour le TTP223 | JST PH 2 mm | |
 
-## Circuit imprimé (préparé, pas encore routé, 2026-12-07)
+## Circuit imprimé (routé, 2026-12-08)
 
-![Vue de dessus de la carte préparée](lamp-board-top.png)
+![Vue de dessus de la carte routée](lamp-board-top.png)
+
+![Vue de dessous (plan de masse)](lamp-board-bottom.png)
 
 `lamp-board.kicad_pcb` contient les 36 empreintes, reliées au schéma (« Mettre à jour le PCB depuis le schéma », F8, les retrouvera), placées par bloc :
 
@@ -192,7 +194,7 @@ Toutes **à vérifier** (fiche technique, puis disponibilité chez le fabricant 
 - **Bord droit** : le module, antenne au ras du bord. La zone interdite de l'antenne (dessinée dans l'empreinte) déborde de la carte, comme le veut Espressif ; rien n'est placé dedans.
 - **Bord du bas** : le bornier de la bande (J3), câbles vers l'extérieur ; à vérifier dans la vue 3D de KiCad (Alt+3) que l'entrée des fils est bien de ce côté.
 - Entre les deux : protection d'entrée et 1000 µF à gauche, abaisseur au milieu, 5 V / 3,3 V puis découplage et boutons autour du module, adaptateur de niveau près du bornier.
-- **Plan de masse** (GND) sur toute la face arrière.
+- **Plan de masse** (GND) sur toute la face arrière, et remplissage de masse sur la face avant autour des pistes (sauf sous l'antenne).
 
 **Classes de pistes** (dans le projet, *Fichier → Configuration de la carte → Classes d'équipotentielles*) :
 
@@ -200,15 +202,28 @@ Toutes **à vérifier** (fiche technique, puis disponibilité chez le fabricant 
 |---|---|---|---|
 | `Power_12V` | `VIN_RAW`, `VIN_FUSED`, `+12V` | 1,5 mm | 0,3 mm |
 | `Power` | `GND`, `SW`, `+5V_BUCK`, `+5V_SYS`, `VBUS`, `+3V3` | 0,6 mm | 0,2 mm |
-| `Default` | le reste | 0,25 mm | 0,2 mm |
+| `Default` | le reste | 0,25 mm | 0,15 mm |
 
 Règles minimales réglées pour un fabricant courant à deux couches (pistes et isolements ≥ 0,15 mm, vias ≥ 0,5 mm / perçage 0,3 mm, 0,3 mm du bord), un peu au-dessus des limites de JLCPCB.
 
+**Routage (2026-12-08)**, fait par Claude avec un petit routeur automatique écrit pour l'occasion (grille de 0,05 mm, deux couches, KiCad pour lire la carte et y écrire les pistes) : 245 segments de piste, 66 vias.
+
+- Ordre : 12 V, abaisseur (`SW`, `BST`, `+5V_BUCK`), USB, alimentations 5 V et 3,3 V, puis les signaux ; la masse en dernier, chaque pastille de masse rejoignant le plan du dos par un via tout proche (25 vias de masse).
+- La face avant porte presque tout ; la face arrière (le plan de masse) n'a que de courts passages, pour ne pas le découper.
+- Largeurs des classes tenues, sauf là où la pastille est trop étroite : le 12 V passe en 0,6 mm sur les derniers 0,2 mm vers U1 ; une partie de `VBUS` en 0,4 mm ; les signaux de la prise USB-C (`CC1`, `CC2`, D+ et D−) en 0,2 mm à la sortie de la prise.
+- **Isolement de la classe `Default` passé de 0,2 à 0,15 mm** : les pastilles de la prise USB-C sont au pas de 0,5 mm (0,2 mm entre elles), on ne pouvait pas en sortir avec 0,2 mm. 0,15 mm reste au-dessus du minimum de JLCPCB (0,1 mm).
+- Règle ajoutée dans `lamp-board.kicad_dru` : une seule branche de raccord thermique suffit pour les pastilles de masse sur le remplissage avant (elles sont déjà reliées par piste et via).
+
 **Contrôle des règles (DRC), avec comparaison au schéma :**
 - parité avec le schéma : **0 différence** ;
-- 111 connexions « non routées » : normal, ce sont les pistes à tracer ;
-- 2 erreurs dans l'empreinte de la prise USB-C elle-même (0,185 mm entre deux pastilles de masse et un trou de fixation, pour 0,2 mm demandés) : à revoir avec l'empreinte de la prise réellement choisie ;
-- des avertissements de sérigraphie (textes qui se chevauchent ou coupés par le bord, là où les prises dépassent) : sans conséquence, à ranger pendant le routage.
+- **0 connexion manquante**, 0 erreur de piste ;
+- restent les 2 erreurs dans l'empreinte de la prise USB-C elle-même (0,185 mm entre deux pastilles de masse et un trou de fixation, pour 0,2 mm demandés) : à revoir avec l'empreinte de la prise réellement choisie ;
+- des avertissements de sérigraphie (textes qui se chevauchent ou coupés par le bord, là où les prises dépassent) : sans conséquence, à ranger avant la commande.
+
+**À relire à l'œil avant de commander** (un routeur automatique respecte les règles, pas toujours le bon sens) :
+- la boucle de l'abaisseur (C2, C3, U1, L1, C5, C6) et ses vias de masse ;
+- quelques pistes passent sous le module (face avant, sous son corps, hors zone d'antenne) : admis en général, à confirmer avec le guide de conception d'Espressif ;
+- D+ et D− font environ 60 mm chacun, sans être tracés en paire serrée : suffisant en USB pleine vitesse (12 Mbit/s).
 
 **Attention :** KiCad réenregistre le projet (`.kicad_pro`) en se fermant. Ne pas modifier ces fichiers hors de KiCad pendant qu'il les a ouverts (fichiers `~*.lck` présents), sinon ses réglages en mémoire écrasent les modifications.
 
@@ -216,7 +231,7 @@ Règles minimales réglées pour un fabricant courant à deux couches (pistes et
 kicad-cli pcb drc --schematic-parity lamp-board.kicad_pcb
 ```
 
-### Conseils pour le routage
+### Conseils de routage (pour retoucher à la main)
 
 - Commencer par l'**abaisseur** : boucle d'entrée (C2, C3, U1) et nœud `SW` (U1 → L1, C4) **les plus courts possible**, condensateurs de sortie juste après L1. C'est la partie la plus sensible de la carte.
 - Le **12 V de la bande** (J1 → F1 → Q1 → C1 → J3) en pistes larges (classe `Power_12V`), et retour par le plan de masse.
@@ -232,5 +247,7 @@ kicad-cli pcb drc --schematic-parity lamp-board.kicad_pcb
 - [ ] Vérifier chaque « à vérifier » dans les fiches techniques, choisir les références exactes (disponibles chez le fabricant de cartes)
 - [x] Écrire le schéma (`lamp-board.kicad_sch`), passer le contrôle électrique (ERC) : 0 erreur (2026-12-07)
 - [x] Préparer le circuit imprimé : empreintes, contour provisoire, placement par bloc, plan de masse, classes de pistes (2026-12-07)
-- [ ] Taille de la carte selon le boîtier ; routage, contrôle des règles de fabrication (DRC)
+- [x] Routage, contrôle des règles de fabrication (DRC) : 0 connexion manquante, 0 erreur de piste (2026-12-08)
+- [ ] Relire le routage (abaisseur, pistes sous le module) ; ranger la sérigraphie
+- [ ] Taille de la carte selon le boîtier (le routage sera alors à reprendre)
 - [ ] Firmware : vérifier la table des partitions avec 4 Mo de flash

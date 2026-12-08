@@ -1,0 +1,6 @@
+(version 1)
+
+# GND pads on the front pour are also tied by tracks and vias: one thermal spoke is enough.
+(rule "GND pads: one spoke is enough"
+  (condition "A.Type == 'Pad' && A.NetName == '/GND'")
+  (constraint min_resolved_spokes 1))

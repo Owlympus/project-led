@@ -56,9 +56,14 @@
 - [ ] **5. Boîtier** : tube acrylique, diffusion, dissipation thermique
 - [ ] **6. Circuit imprimé** pour remplacer la plaque d'essai
   - [x] Alimentation : bloc 12 V externe sur le cordon, pas de 230 V dans la lampe (ADR-0018)
-  - [ ] Carte porteuse (petite carte C6 enfichée) ou puce directement sur la carte ? Schéma en fichier KiCad direct ou en code (atopile) ?
-  - [ ] Liste des composants et des liaisons, brochages vérifiés dans les fiches techniques
-  - [ ] Schéma, routage dans KiCad (ERC, DRC), commande
+  - [x] Architecture : module ESP32-C6 et abaisseur 12 V → 5 V directement sur la carte, schéma en fichier KiCad (ADR-0019)
+  - [x] Fiche de conception : blocs, composants proposés, liaisons (`hardware/lamp-board/README.md`)
+  - [ ] Relecture de la fiche, références exactes des composants, brochages vérifiés dans les fiches techniques
+  - [x] Installer KiCad et la bibliothèque d'Espressif (2026-12-07)
+  - [x] Premier jet du schéma (`hardware/lamp-board/lamp-board.kicad_sch`) : 0 erreur au contrôle électrique, liaisons vérifiées (2026-12-07)
+  - [x] Circuit imprimé préparé : empreintes, contour provisoire 80 × 30 mm, placement par bloc, plan de masse, classes de pistes ; parité avec le schéma vérifiée (2026-12-07)
+  - [x] Routage : toutes les pistes, DRC sans connexion manquante ni erreur de piste (2026-12-08)
+  - [ ] Relecture du routage, taille définitive selon le boîtier, commande
 
 ## Relecture du code (après les premiers essais)
 

@@ -10,6 +10,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 - 2026-11-17 : nettoyage : fichiers du simulateur Wokwi (`wokwi.toml`, `diagram.json`, inutiles sans simulation Bluetooth ni de WS2805) ; dépendances inutilisées du firmware (`critical-section`, `portable-atomic`, `tinyrlibc`) ; mentions périmées dans `CLAUDE.md`, `HARDWARE.md`, le ROADMAP et un commentaire de `matter.rs`.
 
 ### Modifié
+- 2026-12-11 : `firmware` : **dépendances mises à jour** (`cargo update`, 53 paquets, correctifs seulement), dont `esp-hal` 1.2.3 et `embassy-time` 0.5.2 ; `rs-matter` inchangé (fixé par `rev`). `esp-hal` 1.3 laissé de côté (`~1.2.2` dans `Cargo.toml`, `rust-version` 1.95). Compile et passe clippy ; pas encore essayé sur la carte.
 - 2026-12-07 : **ADR-0018** : la lampe est alimentée par un bloc 12 V externe, sur le cordon ; aucune partie en 230 V dans la lampe. ROADMAP : nouvelle étape 6 (circuit imprimé pour remplacer la plaque d'essai) ; `HARDWARE.md` et index des ADR à jour.
 - 2026-12-07 : **essais sur la carte** : luminosité, couleurs et blancs depuis l'app Maison corrects avec la bande ; la lampe tourne seule sur le LM2596, sans le Mac. ROADMAP à jour (et étape 2 cochée, toutes ses sous-étapes l'étaient déjà).
 - 2026-12-07 : **page web de test abandonnée** : l'app Maison montre déjà l'état et les ambiances, et le débogage passera par la **prise USB-C, accessible à l'arrière de la lampe** (contrainte du boîtier). ROADMAP et `HARDWARE.md` à jour ; au passage, la LED de la carte sur GPIO8 notée comme confirmée dans `HARDWARE.md`.

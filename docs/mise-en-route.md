@@ -2,7 +2,7 @@
 
 Ce guide va de zéro (un Mac sans Rust) jusqu'à une lampe appairée dans l'app Maison de l'iPhone. Il suit l'état actuel du projet et s'enrichira au fil des étapes (voir [ROADMAP](../.claude/ROADMAP.md)).
 
-> **Statut :** le firmware compile, mais n'a pas encore été testé sur une vraie carte. Les sections marquées 🧪 décrivent ce qu'on *attend* ; elles seront corrigées après les premiers essais.
+> **Statut :** guide suivi sur la vraie carte et la vraie bande (flash, appairage, test des canaux, couleurs et blancs). Pas encore vérifiés : les signaux d'état et les ambiances sur la bande, le retour au dernier état après un redémarrage, le maintien du bouton 5 s et la perte du Wi-Fi.
 
 ## 1. Ce qu'il faut
 
@@ -77,7 +77,7 @@ cargo build
 
 La première compilation est longue (plusieurs minutes) : Cargo télécharge et compile toutes les dépendances, nombreuses depuis Matter. Les suivantes ne recompilent que ce qui a changé et ne prennent que quelques secondes. (`cargo clean` efface ces fichiers de compilation, plusieurs Go, quand on veut faire de la place.)
 
-## 5. Brancher la carte 🧪
+## 5. Brancher la carte
 
 1. Brancher la carte au Mac en USB-C.
 2. Vérifier que le Mac la voit et qu'elle a bien **8 Mo** de flash :
@@ -88,7 +88,7 @@ La première compilation est longue (plusieurs minutes) : Cargo télécharge et 
 
    S'il y a plusieurs ports série, `espflash` demande lequel choisir : prendre celui qui contient `usbmodem`.
 
-## 6. Flasher et voir les logs 🧪
+## 6. Flasher et voir les logs
 
 Depuis `crates/firmware` :
 
@@ -119,7 +119,7 @@ ESP_LOG="info,firmware=debug,rs_matter=debug" cargo run --release
 
 Côté Apple, l'app **Console** du Mac affiche en direct les logs d'un iPhone branché en USB (filtrer sur le processus `homed`, qui gère l'app Maison).
 
-## 7. Appairer la lampe avec l'app Maison 🧪
+## 7. Appairer la lampe avec l'app Maison
 
 La lampe est un appareil **Matter** ([ADR-0009](../.claude/decisions/0009-matter-avec-rs-matter-embassy.md)). Il faut un concentrateur domestique (ici l'**Apple TV**) et l'iPhone sur le même réseau Wi-Fi **2,4 GHz** (le C6 ne capte pas le 5 GHz ; un réseau qui mélange les deux bandes convient).
 
@@ -146,9 +146,9 @@ espflash erase-region 0x9000 0x6000
 
 Avec le bouton tactile, un **appui** allume ou éteint la lampe ; l'app Maison suit.
 
-Si le Wi-Fi tombe, le **premier pixel** de la bande clignote en rouge (log `Wi-Fi: down`) ; le reste garde sa couleur ([ADR-0013](../.claude/decisions/0013-signaux-etat.md)).
+Si le Wi-Fi tombe, le **premier pixel** de la bande clignote en rouge (log `Wi-Fi: down`) ; le reste garde sa couleur ([ADR-0015](../.claude/decisions/0015-signaux-etat-revus.md)).
 
-## 8. Brancher la bande LED 🧪
+## 8. Brancher la bande LED
 
 Avant de brancher quoi que ce soit en 12 V, relire [HARDWARE](../.claude/HARDWARE.md), sections *Câblage* et *Pièges connus*. En résumé :
 - la carte reste alimentée par l'USB, la bande par le 12 V : **seule la masse (GND) est commune** ;

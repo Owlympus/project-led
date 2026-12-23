@@ -4,6 +4,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 
 ## [Non publié]
 
+### Corrigé
+- 2026-12-23 : `led_core` : **blancs intermédiaires trop sombres** : le gamma était appliqué à chaque blanc après le mélange, si bien qu'un blanc à 4200 K donnait 44 % de la lumière d'un blanc pur. Il s'applique maintenant au total des deux blancs, réparti ensuite dans les mêmes proportions (`Rgbcct::gamma_corrected`). Les températures affichées sont aussi plus justes. À voir sur la bande.
+- 2026-12-23 : `led_core` : **couleurs grises à très faible luminosité** : chaque canal non nul était remonté à 1 ; un orange clair à 5 % devenait (1, 1, 1). Seuls le canal le plus fort et ceux qui en sont proches restent allumés (`gamma_channels`). 4 nouveaux tests en tout.
+
 ### Retiré
 - 2026-11-20 : `firmware` : rustines et logs de la chasse au bug de la LED (double envoi de la dernière couleur, logs `board LED`, `Matter: level` et `is moving`) ; logs `Matter: color` et `strip:` passés en `debug`.
 - 2026-11-17 : `firmware` : réglage `[unstable] build-std` (sans effet sur Rust stable, la bibliothèque de base vient de `rustup target add`) ; phrase fausse à ce sujet corrigée dans `docs/mise-en-route.md`.

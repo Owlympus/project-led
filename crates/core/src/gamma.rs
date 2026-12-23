@@ -9,15 +9,19 @@
 //!
 //! It must be applied **last**, right before sending pixels to the strip:
 //! color → brightness (`scale`) → gamma → strip.
+//!
+//! [`gamma8`] corrects one light on its own. A whole color goes through
+//! [`Rgb::gamma_corrected`](crate::Rgb::gamma_corrected) or
+//! [`Rgbcct::gamma_corrected`](crate::Rgbcct::gamma_corrected), which also
+//! look after very dim colors and the mix of the two whites.
 
 /// Gamma 2.2 lookup table, `GAMMA_TABLE[input] = output`.
 ///
-/// One tweak to the formula: any non-zero input gives at least 1, so a lamp
-/// set to the lowest brightness stays (dimly) on instead of turning off.
-/// The `table_matches_formula` test checks every entry.
+/// The lowest inputs (1 to 14) round to 0: [`gamma_channels`] keeps dim
+/// colors lit. The `table_matches_formula` test checks every entry.
 #[rustfmt::skip]
 const GAMMA_TABLE: [u8; 256] = [
-    0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
     1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2,
     3, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6,
     6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 11, 11, 11, 12,
@@ -40,6 +44,24 @@ pub const fn gamma8(value: u8) -> u8 {
     GAMMA_TABLE[value as usize]
 }
 
+/// Applies gamma correction to the channels of one color.
+///
+/// Very dim colors need care: the strip can't show less than 1, so the
+/// result has only 0s and 1s to choose from. Raising every channel to 1
+/// would turn an orange gray; rounding them all to 0 would switch the lamp
+/// off. So the brightest channel gets 1, and the others too only if they
+/// are close to it (at least 3/4): the nearest color still possible.
+///
+/// `<const N: usize>`: works for any number of channels (3 or 4 here).
+pub(crate) fn gamma_channels<const N: usize>(channels: [u8; N]) -> [u8; N] {
+    let brightest = channels.into_iter().max().unwrap_or(0);
+    if brightest == 0 || gamma8(brightest) > 1 {
+        return channels.map(gamma8);
+    }
+    // `u16`: 4 × 255 doesn't fit in a `u8`. `u8::from(bool)`: true is 1.
+    channels.map(|channel| u8::from(channel as u16 * 4 >= brightest as u16 * 3))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -48,8 +70,7 @@ mod tests {
     fn table_matches_formula() {
         for input in 0..=255u8 {
             let exact = (255.0 * (input as f64 / 255.0).powf(2.2)).round() as u8;
-            let expected = if input > 0 { exact.max(1) } else { 0 };
-            assert_eq!(gamma8(input), expected, "input {input}");
+            assert_eq!(gamma8(input), exact, "input {input}");
         }
     }
 
@@ -60,10 +81,11 @@ mod tests {
     }
 
     #[test]
-    fn non_zero_stays_on() {
-        for input in 1..=255u8 {
-            assert!(gamma8(input) >= 1, "input {input} turned the LED off");
-        }
+    fn dimmest_channels_keep_the_nearest_color() {
+        assert_eq!(gamma_channels([0, 0, 0]), [0, 0, 0], "off stays off");
+        assert_eq!(gamma_channels([1, 0, 0]), [1, 0, 0], "stays lit");
+        assert_eq!(gamma_channels([12, 6, 2]), [1, 0, 0], "orange: red");
+        assert_eq!(gamma_channels([12, 11, 2]), [1, 1, 0], "yellow");
     }
 
     #[test]

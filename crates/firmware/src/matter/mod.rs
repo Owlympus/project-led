@@ -20,6 +20,7 @@
 //!   4f, ADR-0014).
 //!
 //! Around them:
+//! - [`identity`]: this lamp's own serial number and pairing number;
 //! - [`node`]: the endpoints and clusters the lamp exposes;
 //! - [`status`]: the connection's **status signals** on the strip (step 4e,
 //!   ADR-0015), sent through [`STATUS_CHANGED`];
@@ -34,6 +35,7 @@
 // is the folder's own module (a bit like a PHP namespace per folder).
 mod ambiance;
 mod color;
+mod identity;
 mod level;
 mod light;
 mod node;
@@ -58,9 +60,7 @@ use rs_matter_embassy::matter::dm::clusters::decl::scenes_management::FULL_CLUST
 use rs_matter_embassy::matter::dm::clusters::desc::{self, ClusterHandler as _};
 use rs_matter_embassy::matter::dm::clusters::identify::{self, IdentifyHandler};
 use rs_matter_embassy::matter::dm::clusters::scenes::{ScenesHandler, ScenesState};
-use rs_matter_embassy::matter::dm::devices::test::{
-    DAC_PRIVKEY, TEST_DEV_ATT, TEST_DEV_COMM, TEST_DEV_DET,
-};
+use rs_matter_embassy::matter::dm::devices::test::{DAC_PRIVKEY, TEST_DEV_ATT, TEST_DEV_DET};
 use rs_matter_embassy::matter::dm::endpoints::ROOT_ENDPOINT_ID;
 use rs_matter_embassy::matter::dm::{Async, Dataver, EmptyHandler};
 use rs_matter_embassy::matter::persist::VENDOR_KEYS_START;
@@ -93,6 +93,7 @@ const BUMP_SIZE: usize = 32 * 1024 + BTP_BUMP_SIZE;
 
 /// What the lamp tells the Home app about itself. The test vendor and product
 /// ids (from `TEST_DEV_DET`) must stay: they match the test certificates.
+/// [`identity`] adds the serial number.
 const DEVICE_INFO: BasicInfoConfig = BasicInfoConfig {
     vendor_name: "project-led",
     product_name: "Lampe barre",
@@ -124,8 +125,8 @@ pub async fn run(
     forget_pairing: bool,
 ) -> ! {
     let stack = STACK.uninit().init_with(MatterStack::init(
-        &DEVICE_INFO,
-        TEST_DEV_COMM,
+        identity::device_info(DEVICE_INFO),
+        identity::pairing_data(),
         &TEST_DEV_ATT,
     ));
 

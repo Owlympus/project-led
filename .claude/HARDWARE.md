@@ -93,7 +93,7 @@ Sur une plaque d'essai, **relier le rail GND du haut à celui du bas** (et les d
 - Reset (affichage) : ligne basse pendant plus de 280 µs.
 - Valeurs retenues : `ws2805::Timing::WS2805`.
 - **Ordre des couleurs de la bande reçue : vert, rouge, bleu** (`ColorOrder::Grb`), et non rouge, vert, bleu comme le dit la fiche technique : au test des canaux du 2026-12-06, le rouge s'affichait en vert et inversement. Blancs dans l'ordre de la fiche : **W1 = blanc chaud**, W2 = blanc froid (`WhiteOrder::WarmFirst`). Les 30 pixels (1,5 m) s'allument bien.
-- **Test des canaux :** le firmware allume toute la bande un canal à la fois, 1 s chacun (~25 %), et écrit dans les logs le canal attendu : rouge, vert, bleu, blanc chaud, blanc froid, éteint. Si la bande montre autre chose, l'ordre diffère : changer `STRIP_ORDER` dans `firmware/src/main.rs` (`colors` pour R, G, B, `whites` pour les deux blancs).
+- **Test des canaux** (`cargo run --release --features channel-test`, depuis `crates/firmware`) **:** le firmware allume toute la bande un canal à la fois, 1 s chacun (~25 %), et écrit dans les logs le canal attendu : rouge, vert, bleu, blanc chaud, blanc froid, éteint. Si la bande montre autre chose, l'ordre diffère : changer `STRIP_ORDER` dans `firmware/src/main.rs` (`colors` pour R, G, B, `whites` pour les deux blancs).
 
 ## Pièges connus
 

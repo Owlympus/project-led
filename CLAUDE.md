@@ -60,5 +60,6 @@ Firmware (depuis `crates/firmware`, car il est hors workspace) :
 cargo build                          # compile pour le C6
 cargo run                            # compile, flashe la carte par USB et affiche les logs
 cargo run --release                  # idem en optimisé (plus petit, plus rapide)
+cargo run --release --features channel-test  # avec le test des canaux de la bande au démarrage
 cargo clippy --all-targets && cargo fmt
 ```

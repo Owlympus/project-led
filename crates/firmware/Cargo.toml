@@ -12,6 +12,11 @@ path = "./src/main.rs"
 test  = false
 bench = false
 
+[features]
+# Lights the strip one channel at a time at startup, to check a new strip:
+# `cargo run --release --features channel-test`.
+channel-test = []
+
 [dependencies]
 esp-hal = { version = "~1.2.2", features = ["esp32c6", "log-04", "unstable"] }
 
@@ -29,6 +34,7 @@ log                    = "0.4.27"
 embassy-executor = { version = "0.10.0", features = ["log"] }
 embassy-time = { version = "0.5.0", features = ["log"] }
 esp-backtrace = { version = "0.20.0", features = [
+  "custom-halt", # restart after a panic, see `custom_halt` in main.rs
   "esp32c6",
   "panic-handler",
   "println",

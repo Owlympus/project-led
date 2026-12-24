@@ -9,6 +9,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 - 2026-12-23 : `led_core` : **couleurs grises à très faible luminosité** : chaque canal non nul était remonté à 1 ; un orange clair à 5 % devenait (1, 1, 1). Seuls le canal le plus fort et ceux qui en sont proches restent allumés (`gamma_channels`). 4 nouveaux tests en tout.
 
 ### Retiré
+- 2026-12-23 : `firmware` : **démarrage revu**. Compile et passe clippy ; pas encore essayé sur la carte.
+  - Le **test des canaux** ne tourne plus à chaque démarrage (6 s de rouge, vert, bleu… après une coupure) : il passe dans `channel_test.rs`, derrière l'option `channel-test`. `Strip::show_all` disparaît avec lui.
+  - Après une **panique**, la puce **redémarre** au bout de 3 s au lieu de rester figée (`custom_halt`).
+  - Chaque lampe a son **numéro de série** et son **discriminateur** d'appairage, tirés de l'adresse MAC de la puce (`matter/identity.rs`), au lieu de ceux de test. Le code manuel reste 3497-011-2332, le QR code change.
 - 2026-11-20 : `firmware` : rustines et logs de la chasse au bug de la LED (double envoi de la dernière couleur, logs `board LED`, `Matter: level` et `is moving`) ; logs `Matter: color` et `strip:` passés en `debug`.
 - 2026-11-17 : `firmware` : réglage `[unstable] build-std` (sans effet sur Rust stable, la bibliothèque de base vient de `rustup target add`) ; phrase fausse à ce sujet corrigée dans `docs/mise-en-route.md`.
 - 2026-11-17 : nettoyage : fichiers du simulateur Wokwi (`wokwi.toml`, `diagram.json`, inutiles sans simulation Bluetooth ni de WS2805) ; dépendances inutilisées du firmware (`critical-section`, `portable-atomic`, `tinyrlibc`) ; mentions périmées dans `CLAUDE.md`, `HARDWARE.md`, le ROADMAP et un commentaire de `matter.rs`.

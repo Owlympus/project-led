@@ -99,9 +99,9 @@ cargo run
 `cargo run` compile, écrit le programme dans la flash de la carte, puis affiche ses logs. `Ctrl+C` pour quitter (le programme continue de tourner sur la carte).
 
 Ce qu'on doit voir :
-- dans les logs : `Embassy started`, `RMT at 80000000 Hz`, puis `strip test: red`, `strip test: green`… (une fois, au démarrage) et un `heartbeat #…` toutes les 2 s ;
+- dans les logs : `Embassy started`, `RMT at 80000000 Hz` et un `heartbeat #…` toutes les 2 s ;
 - un **QR code** dessiné dans les logs, pour l'appairage (étape suivante) ;
-- sur la carte : la **LED RGB imite la bande**, résumée en une couleur : rouge, vert, bleu, orangé (blanc chaud), blanc bleuté (blanc froid) pendant le test des canaux, puis une **respiration rouge** (2 s) tant que la lampe attend l'appairage, une **respiration bleue** d'1 s une fois connectée, un **clignotement rouge** si le Wi-Fi est perdu, et ensuite la couleur ou la teinte moyenne de l'ambiance réglée dans l'app Maison. Pratique pour tester sans bande.
+- sur la carte : la **LED RGB imite la bande**, résumée en une couleur : une **respiration rouge** (2 s) tant que la lampe attend l'appairage, une **respiration bleue** d'1 s une fois connectée, un **clignotement rouge** si le Wi-Fi est perdu, et ensuite la couleur ou la teinte moyenne de l'ambiance réglée dans l'app Maison. Pratique pour tester sans bande.
 
 `cargo run --release` produit un programme optimisé, plus petit et plus rapide (la compilation est plus longue).
 
@@ -130,7 +130,7 @@ La lampe est un appareil **Matter** ([ADR-0009](../.claude/decisions/0009-matter
 5. L'iPhone transmet le nom et le mot de passe du Wi-Fi à la lampe, qui s'y connecte toute seule. On voit le déroulé dans les logs (`Wi-Fi: up`) ; sur la bande, un **aller-retour bleu** une fois connectée.
 6. Une fois ajoutée, la lampe « Lampe barre » se pilote depuis l'app : allumage et extinction (avec un fondu), luminosité, couleurs et blancs. Au premier allumage, elle part en blanc chaud (3000 K) à mi-luminosité ; les logs affichent `Matter: light on` / `Matter: light off`.
 
-L'appairage et le dernier état de la lampe sont **gardés en flash** ([ADR-0011](../.claude/decisions/0011-sauvegarde-matter-en-flash.md)) : après un redémarrage ou un nouveau `cargo run`, la lampe est toujours dans l'app Maison et revient comme elle était (après le test des canaux).
+L'appairage et le dernier état de la lampe sont **gardés en flash** ([ADR-0011](../.claude/decisions/0011-sauvegarde-matter-en-flash.md)) : après un redémarrage ou un nouveau `cargo run`, la lampe est toujours dans l'app Maison et revient comme elle était.
 
 Après un redémarrage, l'app Maison peut afficher la lampe **« injoignable »** quelques secondes, le temps que l'Apple TV la retrouve : elle se réabonne à ses changements (log `Subscription … primed`). Les abonnements sont gardés en flash et repris au démarrage (options `persistent-subscriptions` et `case-resumption` de `rs-matter-embassy`), ce qui raccourcit nettement cette attente ; le tout premier démarrage après leur activation reste lent, faute d'abonnement enregistré.
 
@@ -155,7 +155,13 @@ Avant de brancher quoi que ce soit en 12 V, relire [HARDWARE](../.claude/HARDWAR
 - les données partent de **GPIO2**, passent par l'adaptateur de niveau 74AHCT125 puis une résistance de 330 Ω, et arrivent sur l'entrée **DIN** de la bande ;
 - un condensateur de 1000 µF entre +12 V et GND de la bande.
 
-Au démarrage, le firmware lance un **test des canaux** : toute la bande s'allume en rouge, vert, bleu, blanc chaud, blanc froid puis s'éteint, 1 s chacun, et les logs annoncent la couleur attendue. Si la bande montre autre chose, la marche à suivre est dans [HARDWARE](../.claude/HARDWARE.md), section *Protocole de la bande*.
+Pour vérifier une nouvelle bande, lancer le **test des canaux** (il ne tourne plus à chaque démarrage) :
+
+```bash
+cargo run --release --features channel-test
+```
+
+Au démarrage, toute la bande s'allume en rouge, vert, bleu, blanc chaud, blanc froid puis s'éteint, 1 s chacun, et les logs annoncent la couleur attendue. Si la bande montre autre chose, la marche à suivre est dans [HARDWARE](../.claude/HARDWARE.md), section *Protocole de la bande*.
 
 ## 9. En cas de problème
 
@@ -168,6 +174,7 @@ Au démarrage, le firmware lance un **test des canaux** : toute la bande s'allum
 | L'app Maison ne trouve pas la lampe | Bluetooth de l'iPhone activé ? Lampe déjà appairée (pas de QR code dans les logs) : la supprimer de l'app, effacer la partition NVS (voir la section 7), puis recommencer. |
 | La lampe a oublié son appairage (QR code dans les logs après un redémarrage) | Relancer avec les détails de la sauvegarde : `ESP_LOG="info,rs_matter_embassy::persist=debug" cargo run --release`. On doit voir `Found N keys in storage`, `Blob 1: loaded Some(…) bytes`, `Loaded fabric 1 …` puis `Device is already commissioned`. Une ligne `ERROR … cannot be loaded` ou `failure to persist` dit quelle clé pose problème. |
 | L'appairage échoue à l'étape du Wi-Fi | Réseau 5 GHz seulement, ou WPA3 seul. |
+| La lampe redémarre en boucle (`Restarting in 3 s` dans les logs) | Le programme panique : la cause est écrite juste au-dessus de cette ligne. |
 | Panique au démarrage de Matter (*bump allocator*) | Augmenter `BUMP_SIZE` dans `crates/firmware/src/matter/mod.rs`. |
 | Rouge et vert inversés sur la bande (ou les deux blancs) | Régler `STRIP_ORDER` dans `crates/firmware/src/main.rs` (voir HARDWARE, *Protocole de la bande*). |
 | La bande clignote au hasard | Adaptateur de niveau absent ou masse non commune (voir HARDWARE, *Pièges connus*). |

@@ -67,6 +67,12 @@
 - [x] 3. Lenteur de l'envoi à la bande (~100 ms par image) : la bande passe au SPI + DMA (ADR-0017) ; 3,5 ms mesurées sur la carte
 - [x] 4. Relecture du reste : `matter.rs` découpé en un dossier `matter/` de 9 petits modules, quelques simplifications
 
+## À essayer sur la carte (firmware du 2026-12-23)
+
+- [ ] Démarrage sans test des canaux, et retour rapide au dernier état
+- [ ] La lampe déjà appairée le reste (son numéro de série a changé)
+- [ ] Redémarrage 3 s après une panique (en provoquer une exprès)
+
 ## Questions ouvertes
 
 - **Lampe « injoignable » après un redémarrage** (le temps que l'Apple TV se réabonne) : raccourci par `persistent-subscriptions` et `case-resumption` (2026-11-20) : la lampe reprend l'abonnement au démarrage (`Resumed persisted subscription`) et la connexion avec l'Apple TV revient **~8 s** après le démarrage, contre 1,5 à 2 min avant. L'afficher sur la lampe n'est pas possible aujourd'hui : `rs-matter` garde la table des abonnements privée (`MatterStack::state`). Piste : proposer un accès en lecture en amont.

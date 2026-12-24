@@ -1,6 +1,6 @@
 //! Color types: plain RGB, and the 5-channel pixel of a WS2805 strip.
 
-use crate::gamma::gamma8;
+use crate::gamma::gamma_channels;
 use crate::white::WhiteMix;
 
 /// A color made of red, green and blue, each from 0 (off) to 255 (full).
@@ -31,7 +31,8 @@ impl Rgb {
     /// Returns this color with gamma correction applied to every channel.
     /// Apply it last, right before sending to the strip (see [`crate::gamma`]).
     pub fn gamma_corrected(self) -> Self {
-        Self::new(gamma8(self.r), gamma8(self.g), gamma8(self.b))
+        let [r, g, b] = gamma_channels([self.r, self.g, self.b]);
+        Self::new(r, g, b)
     }
 }
 
@@ -79,16 +80,27 @@ impl Rgbcct {
         }
     }
 
-    /// Returns this pixel with gamma correction applied to every channel.
-    /// Apply it last, right before sending to the strip (see [`crate::gamma`]).
+    /// Returns this pixel with gamma correction applied. Apply it last,
+    /// right before sending to the strip (see [`crate::gamma`]).
+    ///
+    /// The two whites count as **one** light: gamma corrects their total,
+    /// which is then shared out in the same proportions. Corrected one by
+    /// one, a half warm, half cold white would give less than half the light
+    /// of a pure one: gamma is for brightness, not for a mix.
     pub fn gamma_corrected(self) -> Self {
-        Self::new(
-            gamma8(self.r),
-            gamma8(self.g),
-            gamma8(self.b),
-            gamma8(self.warm),
-            gamma8(self.cold),
-        )
+        let total = self.warm as u16 + self.cold as u16;
+        let white = total.min(255) as u8;
+        let [r, g, b, white] = gamma_channels([self.r, self.g, self.b, white]);
+        let (warm, cold) = if total >= 255 {
+            // Full brightness (or more): gamma changes nothing.
+            (self.warm, self.cold)
+        } else {
+            // `max(1)`: no division by zero when both whites are off.
+            let total = total.max(1);
+            let cold = ((white as u16 * self.cold as u16 + total / 2) / total) as u8;
+            (white - cold, cold)
+        };
+        Self::new(r, g, b, warm, cold)
     }
 
     /// Mixes this pixel with `other`: `t = 0` gives `self`, `t = 65535`
@@ -211,9 +223,60 @@ mod tests {
             Rgb::new(0, 56, 255)
         );
         assert_eq!(
-            Rgbcct::new(255, 128, 0, 128, 255).gamma_corrected(),
-            Rgbcct::new(255, 56, 0, 56, 255)
+            Rgbcct::new(255, 128, 0, 128, 0).gamma_corrected(),
+            Rgbcct::new(255, 56, 0, 56, 0)
         );
+    }
+
+    /// The slider from warm to cold must not get darker in the middle.
+    #[test]
+    fn whites_give_as_much_light_at_any_temperature() {
+        for cold in 0..=255u8 {
+            let mix = Rgbcct::new(0, 0, 0, 255 - cold, cold);
+            assert_eq!(mix.gamma_corrected(), mix, "full brightness");
+        }
+        // Dimmed: 128 in total, however it is split, gives gamma8(128) = 56.
+        for cold in 0..=128u8 {
+            let white = Rgbcct::new(0, 0, 0, 128 - cold, cold).gamma_corrected();
+            assert_eq!(white.warm + white.cold, 56, "cold {cold}");
+        }
+    }
+
+    #[test]
+    fn both_whites_full_stay_full() {
+        let both = Rgbcct::new(0, 0, 0, 255, 255);
+        assert_eq!(both.gamma_corrected(), both);
+    }
+
+    /// A light orange must not turn gray when very dim.
+    #[test]
+    fn dim_colors_keep_their_main_channel() {
+        let orange = Rgb::new(255, 155, 55);
+        for brightness in 1..=25 {
+            let shown = orange.scale(brightness).gamma_corrected();
+            assert!(shown.r > shown.b, "at {brightness}: {shown:?}");
+        }
+        // Equal channels stay equal: a dim yellow doesn't turn red.
+        assert_eq!(
+            Rgb::new(5, 5, 0).gamma_corrected(),
+            Rgb::new(1, 1, 0),
+            "yellow"
+        );
+    }
+
+    #[test]
+    fn a_lit_pixel_never_goes_dark() {
+        for level in 1..=255u8 {
+            assert_ne!(Rgb::new(0, level, 0).gamma_corrected(), Rgb::BLACK);
+            for pixel in [
+                Rgbcct::new(level, 0, 0, 0, 0),
+                Rgbcct::new(0, 0, 0, level, 0),
+                Rgbcct::new(0, 0, 0, level / 2, level - level / 2),
+            ] {
+                assert_ne!(pixel.gamma_corrected(), Rgbcct::OFF, "{pixel:?}");
+            }
+        }
+        assert_eq!(Rgbcct::OFF.gamma_corrected(), Rgbcct::OFF);
     }
 
     #[test]

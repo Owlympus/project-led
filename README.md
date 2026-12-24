@@ -8,9 +8,11 @@ Une bande LED **RGB + blanc chaud + blanc froid** glissée dans un tube acryliqu
 ![ESP32-C6](https://img.shields.io/badge/ESP32--C6-RISC--V-blue)
 ![Matter](https://img.shields.io/badge/Matter-Wi--Fi-green)
 ![Licence](https://img.shields.io/badge/licence-MIT%20%2F%20Apache--2.0-blue)
-![Statut](https://img.shields.io/badge/statut-en%20attente%20du%20mat%C3%A9riel-lightgrey)
+![Statut](https://img.shields.io/badge/statut-fonctionne%20sur%20plaque%20d'essai-yellow)
 
-> **Statut :** le firmware est écrit et compile, la partie indépendante du matériel est testée sur Mac. Les premiers essais sur la vraie carte arrivent dès réception du matériel.
+> **Statut (décembre 2026) :** la lampe fonctionne sur une plaque d'essai. Elle est appairée avec l'app Maison, qui règle l'allumage, la luminosité, les couleurs et les blancs, et elle tourne seule sur son alimentation 12 V.
+>
+> **Encore à vérifier avec la bande :** les ambiances, les signaux d'état et le retour au dernier état après une coupure. **Encore à faire :** le boîtier et le circuit imprimé. Le détail est dans la [feuille de route](.claude/ROADMAP.md).
 
 ## Fonctionnalités
 
@@ -57,22 +59,29 @@ Le code est découpé pour que tout ce qui ne dépend pas du matériel soit **te
 |---|---|
 | Microcontrôleur | ESP32-C6 (carte de dev Waveshare ESP32-C6-DEV-KIT-N8) |
 | Bande | WS2805 RGBCCT, 12 V, 60 LEDs/m, 1,5 m (30 pixels de 3 LEDs) |
-| Alimentation | 12 V pour la bande, abaisseur vers 5 V pour la carte |
+| Alimentation | 12 V 36 W pour la bande (bloc externe sur le cordon prévu pour la lampe finale), abaisseur LM2596 vers 5 V pour la carte |
 | Signal | Adaptateur de niveau 74AHCT125 (3,3 V → 5 V) |
 | Bouton | Capteur tactile TTP223 (optionnel) |
-| Concentrateur | Apple TV 4K |
+| Concentrateur | Apple TV 4K (Matter a besoin d'un concentrateur à la maison) |
 
 Câblage, brochage et pièges à éviter : [HARDWARE.md](.claude/HARDWARE.md).
 
 ## Démarrer
 
-Les tests de la partie indépendante du matériel tournent sur n'importe quel ordinateur avec Rust :
+Les tests de `led_core` et `ws2805` tournent sur n'importe quel ordinateur avec Rust, sans carte :
 
 ```bash
 cargo test
 ```
 
-Pour le firmware, il faut la cible RISC-V et `espflash`. Ensuite, carte branchée en USB :
+Pour le firmware, il faut la cible RISC-V et `espflash` :
+
+```bash
+rustup target add riscv32imac-unknown-none-elf
+cargo install espflash --locked
+```
+
+Ensuite, carte branchée en USB, cette commande compile, flashe et affiche les logs (avec le QR code d'appairage) :
 
 ```bash
 cd crates/firmware
@@ -80,6 +89,12 @@ cargo run --release
 ```
 
 Le guide complet est dans [docs/mise-en-route.md](docs/mise-en-route.md) : installation, flash de la carte, appairage avec l'app Maison, branchement de la bande.
+
+## Limites connues
+
+- **Lampe non certifiée** : elle utilise les certificats de test de Matter, l'app Maison affiche donc un avertissement à l'ajout.
+- **Noms à changer à la main** : l'app Maison nomme la lampe et ses quatre ambiances « Lumière » à « Lumière 5 ».
+- **Wi-Fi 2,4 GHz seulement** : l'ESP32-C6 ne capte pas le 5 GHz.
 
 ## Documentation du projet
 

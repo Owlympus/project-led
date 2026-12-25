@@ -3,9 +3,9 @@
 //! Several tasks run side by side:
 //! - **Matter** ([`matter`]): pairing with the Home app over Bluetooth, then
 //!   Wi-Fi and the Apple TV's commands; runs in `main` itself;
-//! - the **strip** ([`strip_task`]): a channel test at startup, then follows
-//!   the lamp's state (on/off, brightness, color) coming from Matter, with
-//!   the status signals on top (waiting for pairing, Wi-Fi…);
+//! - the **strip** ([`strip_task`]): follows the lamp's state (on/off,
+//!   brightness, color) coming from Matter, with the status signals on top
+//!   (waiting for pairing, Wi-Fi…);
 //! - the **touch button** ([`button`]): a tap switches the lamp on or off;
 //!   held at power-up, it makes the lamp forget its pairing;
 //! - the **dev board's RGB LED** mirrors the strip, summed up in one color
@@ -32,6 +32,8 @@
 
 mod board_led;
 mod button;
+#[cfg(feature = "channel-test")]
+mod channel_test;
 mod matter;
 mod pulse_code;
 mod strip;
@@ -76,8 +78,6 @@ const BOARD_LED_BRIGHTNESS: u8 = 80;
 /// 1.5 m at 60 LEDs/m, with one WS2805 chip per 3 LEDs: 20 pixels/m, so one
 /// pixel every 5 cm. (1 chip per LED would give 90, but our strip doesn't.)
 const STRIP_PIXELS: usize = 30;
-/// ~25 % per channel during tests: safe for any bench power supply.
-const STRIP_TEST_LEVEL: u8 = 64;
 /// The order of each pixel's bytes, checked on the real strip with the
 /// channel test (see `HARDWARE.md`): green comes before red, unlike the
 /// WS2805 datasheet (2026-12-06).
@@ -211,12 +211,13 @@ fn tx_config() -> TxChannelConfig {
         .with_idle_output_level(Level::Low) // …low (= reset/latch)
 }
 
-/// Drives the strip: the channel test once, then follows the lamp's state
-/// (see `matter::LIGHT_CHANGED`) and shows the status signals on top (see
-/// `matter::STATUS_CHANGED`).
+/// Drives the strip: follows the lamp's state (see `matter::LIGHT_CHANGED`)
+/// and shows the status signals on top (see `matter::STATUS_CHANGED`).
 #[embassy_executor::task]
 async fn strip_task(mut strip: Strip<'static>, mut led: BoardLed<'static>) {
-    channel_test(&mut strip, &mut led).await;
+    // `cfg`: this line only exists when the feature is on.
+    #[cfg(feature = "channel-test")]
+    channel_test::run(&mut strip, &mut led).await;
 
     // The picture and its fades are computed by `led_core` (testable on the
     // computer); this task only feeds it and sends its frames.
@@ -277,46 +278,8 @@ fn now_ms() -> u32 {
     Instant::now().as_millis() as u32
 }
 
-/// Lights the whole strip one channel at a time, 1 second each, and logs
-/// which channel *should* be on. If the strip shows something else, the
-/// channel order differs from the datasheet (see `HARDWARE.md`).
-async fn channel_test(strip: &mut Strip<'static>, led: &mut BoardLed<'static>) {
-    const L: u8 = STRIP_TEST_LEVEL;
-    const STEPS: [(&str, Rgbcct); 6] = [
-        ("red", Rgbcct::new(L, 0, 0, 0, 0)),
-        ("green", Rgbcct::new(0, L, 0, 0, 0)),
-        ("blue", Rgbcct::new(0, 0, L, 0, 0)),
-        ("warm white", Rgbcct::new(0, 0, 0, L, 0)),
-        ("cold white", Rgbcct::new(0, 0, 0, 0, L)),
-        ("off", Rgbcct::OFF),
-    ];
-    for (index, (name, pixel)) in STEPS.into_iter().enumerate() {
-        let start = Instant::now();
-        show_color(strip, pixel).await;
-        if index == 0 {
-            // Once, to check the strip is fed fast enough (~2.6 ms expected
-            // with the SPI + DMA, ADR-0017).
-            info!(
-                "strip: one frame sent in {} µs",
-                start.elapsed().as_micros()
-            );
-        }
-        show_on_board_led(led, pixel).await;
-        info!("strip test: {name}");
-        Timer::after(Duration::from_secs(1)).await;
-    }
-}
-
-/// Sends one color to the whole strip, logging (but otherwise ignoring)
+/// Sends one frame (one color per pixel), logging (but otherwise ignoring)
 /// errors: a missed frame is not worth stopping the lamp.
-async fn show_color(strip: &mut Strip<'static>, pixel: Rgbcct) {
-    if let Err(err) = strip.show_all(pixel).await {
-        error!("strip: {err:?}");
-    }
-}
-
-/// Sends one frame (one color per pixel), logging errors like
-/// [`show_color`].
 async fn show_frame(strip: &mut Strip<'static>, frame: &[Rgbcct]) {
     if let Err(err) = strip.show(frame).await {
         error!("strip: {err:?}");
@@ -350,6 +313,23 @@ pub extern "Rust" fn _esp_println_timestamp() -> u64 {
     esp_hal::time::Instant::now()
         .duration_since_epoch()
         .as_millis()
+}
+
+/// How long the lamp waits after a panic before it restarts: enough to read
+/// the logs, and to keep a panic at every startup from looping too fast.
+const RESTART_DELAY_MS: u32 = 3_000;
+
+/// Called by `esp-backtrace` once it has printed a panic (`custom-halt`
+/// feature): restarts the chip. By default it would loop forever, and the
+/// lamp would stay stuck until someone unplugs it.
+///
+/// `no_mangle`: found by its exact name, like `_esp_println_timestamp`.
+#[unsafe(no_mangle)]
+pub extern "Rust" fn custom_halt() -> ! {
+    esp_println::println!("Restarting in {} s", RESTART_DELAY_MS / 1000);
+    // A blocking wait, not Embassy's timer: no task runs after a panic.
+    esp_hal::delay::Delay::new().delay_millis(RESTART_DELAY_MS);
+    esp_hal::system::software_reset()
 }
 
 /// Logs a message every 2 seconds, to show that tasks run side by side.

@@ -37,17 +37,9 @@ impl<'d> Strip<'d> {
         (self.buffer.len() - 2 * spi::RESET_BYTES) / spi::BYTES_PER_PIXEL
     }
 
-    /// Lights the whole strip (all [`Strip::capacity`] pixels) with one color,
-    /// without needing an array of pixels. The pixel is sent as is: apply
-    /// brightness and gamma correction before (see `led_core`).
-    pub async fn show_all(&mut self, pixel: Rgbcct) -> Result<(), Error> {
-        self.send(core::iter::repeat_n(pixel, self.capacity()))
-            .await
-    }
-
     /// Sends one color per pixel (effects, status signals). Pixels beyond
-    /// [`Strip::capacity`] are ignored. As for [`Strip::show_all`], apply
-    /// brightness and gamma correction before.
+    /// [`Strip::capacity`] are ignored. The pixels are sent as they are:
+    /// apply brightness and gamma correction before (see `led_core`).
     pub async fn show(&mut self, pixels: &[Rgbcct]) -> Result<(), Error> {
         // `copied()`: the iterator gives `&Rgbcct`, `strip_bytes` wants
         // `Rgbcct` values (cheap to copy: 5 bytes).

@@ -4,7 +4,7 @@
 
 | Élément | Détail | Statut |
 |---|---|---|
-| Microcontrôleur | **Waveshare ESP32-C6-DEV-KIT-N8** (module ESP32-C6-WROOM-1, 8 Mo de flash), voir ci-dessous | ✅ commandé |
+| Microcontrôleur | **Waveshare ESP32-C6-DEV-KIT-N8** (module ESP32-C6-WROOM-1, 8 Mo de flash), voir ci-dessous | ✅ reçu, testé (2026-11-19) |
 | Bande LED | **SEZO WS2805 RGBCCT** (AliExpress), DC12V, IP30, 3 m : 60 LEDs/m, **1 puce pour 3 LEDs** (20 pixels/m, soit **30 pixels** sur 1,5 m, coupe tous les 50 mm), **15 W/m**, ruban de 10 mm, blancs **3000 K / 6500 K** (photos de l'annonce), connecteur JST SM 4 broches | ✅ reçue, testée sur la plaque d'essai (2026-12-06) |
 | Alimentation | LED driver ultra-mince **12 V 36 W** (3 A), 230 V raccordé au bornier : 1,5 m × 15 W/m = 22,5 W au maximum, ~40 % de marge | ✅ reçue (2026-12-06) ; pour le banc d'essai : la lampe finale prendra un bloc 12 V externe avec cordon (ADR-0018) |
 | Abaisseur de tension | Module **LM2596** réglable (entrée 3 à 40 V, sortie 1,5 à 35 V), sortie **réglée à 5,0 V au multimètre avant de brancher la carte** : 12 V → 5 V pour l'ESP32 et le 74AHCT125 | ✅ acheté |
@@ -93,7 +93,7 @@ Sur une plaque d'essai, **relier le rail GND du haut à celui du bas** (et les d
 - Reset (affichage) : ligne basse pendant plus de 280 µs.
 - Valeurs retenues : `ws2805::Timing::WS2805`.
 - **Ordre des couleurs de la bande reçue : vert, rouge, bleu** (`ColorOrder::Grb`), et non rouge, vert, bleu comme le dit la fiche technique : au test des canaux du 2026-12-06, le rouge s'affichait en vert et inversement. Blancs dans l'ordre de la fiche : **W1 = blanc chaud**, W2 = blanc froid (`WhiteOrder::WarmFirst`). Les 30 pixels (1,5 m) s'allument bien.
-- **Test des canaux :** le firmware allume toute la bande un canal à la fois, 1 s chacun (~25 %), et écrit dans les logs le canal attendu : rouge, vert, bleu, blanc chaud, blanc froid, éteint. Si la bande montre autre chose, l'ordre diffère : changer `STRIP_ORDER` dans `firmware/src/main.rs` (`colors` pour R, G, B, `whites` pour les deux blancs).
+- **Test des canaux** (`cargo run --release --features channel-test`, depuis `crates/firmware`) **:** le firmware allume toute la bande un canal à la fois, 1 s chacun (~25 %), et écrit dans les logs le canal attendu : rouge, vert, bleu, blanc chaud, blanc froid, éteint. Si la bande montre autre chose, l'ordre diffère : changer `STRIP_ORDER` dans `firmware/src/main.rs` (`colors` pour R, G, B, `whites` pour les deux blancs).
 
 ## Pièges connus
 

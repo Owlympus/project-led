@@ -11,7 +11,9 @@ Contraintes : au moins 15 mm sans métal autour de l'antenne, prises jack et USB
 ## Décision
 La lampe est **debout** : un tube diffusant posé sur un **pied qui contient la carte**. Le tube ne contient que la bande et son support.
 
-La partie lumineuse mesure **2 m**, sans compter le pied : 40 pixels. Les 5 m de bande donnent **deux lampes**, et le mètre restant sert de réserve pour remplacer des tronçons en panne (coupe tous les 5 cm).
+La partie lumineuse mesure **2 m**, sans compter le pied : 40 pixels. Les 5 m de bande donnent **deux lampes** (une carte et un bloc 12 V chacune), et le mètre restant sert de réserve pour remplacer des tronçons en panne (coupe tous les 5 cm).
+
+Le pied est en deux parties : un **socle en acier**, qui fait le poids, et un **corps imprimé en 3D** par un service en ligne, qui loge la carte et tient le tube.
 
 ## Alternatives envisagées
 - **Tout dans le tube** : une seule pièce, mais un tube plus gros (~50 mm), une zone sombre d'environ 10 cm, et la carte près de la chaleur et du métal éventuel de la bande.
@@ -19,7 +21,7 @@ La partie lumineuse mesure **2 m**, sans compter le pied : 40 pixels. Les 5 m de
 
 ## Conséquences
 - Le tube peut rester fin et éclairé sur toute sa longueur.
-- Le pied est à dessiner, à fabriquer et à **lester** ; le lest reste à 15 mm au moins de l'antenne.
+- Le pied est à dessiner ; la carte est surélevée pour que l'antenne reste à 15 mm au moins de l'acier. Wi-Fi à vérifier en vrai.
 - Les prises jack et USB-C sortent à l'arrière du pied ; les fils de la bande montent dans le tube.
 - La carte peut garder à peu près sa taille, raccourcie pour que l'antenne dépasse (voir la relecture dans `hardware/lamp-board/README.md`).
 - Chaque lampe consomme jusqu'à **30 W** pour la bande, soit ~2,8 A en 12 V avec la carte. Un bloc de 3 A (prévu dans l'ADR-0018 pour 1,5 m) n'a presque plus de marge : prévoir un bloc de **12 V 5 A par lampe**, à confirmer après mesure.
@@ -29,5 +31,6 @@ La partie lumineuse mesure **2 m**, sans compter le pied : 40 pixels. Les 5 m de
 **Pas encore décidé** (propositions à confirmer) :
 - tube : ~40 mm de diamètre extérieur, opale ou satiné, d'une pièce ou en deux fois 1 m, après un essai de diffusion (les LED sont espacées de 16,7 mm) ;
 - bande collée sur un plat en aluminium, pour la chaleur et la tenue ;
-- pied : ~25 cm de diamètre et ~3 kg de lest (estimation), à ajuster à l'essai ; façon de le fabriquer ;
+- socle : disque d'environ 25 cm de diamètre et 8 mm d'épaisseur, ~3 kg (estimation), à ajuster à l'essai ;
+- corps : ~12 cm de diamètre et 6 cm de haut, en PETG ou en nylon (PA12) ; support de la bande vissé dans l'acier pour reprendre l'effort du tube ;
 - emplacement du bouton tactile.

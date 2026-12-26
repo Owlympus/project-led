@@ -282,7 +282,9 @@ Bande : 30 W au maximum, soit 2,5 A ; avec la carte, ~2,8 A (au lieu de ~2,1 A p
 **Vue 3D** (⌥ + 3 sur Mac, ou *Affichage → Visualiseur 3D*) : KiCad 10.0.9 ne fournit pas les modèles 3D du module (U3), de la prise USB-C (J2) et du fusible (F1). Leurs empreintes sont bien sur la carte : sans effet sur la fabrication.
 - **Module** : relié au modèle 3D de la [bibliothèque d'Espressif](https://github.com/espressif/kicad-libraries), à installer pour le voir (gestionnaire de plugins et de contenu de KiCad). Sans elle, la carte s'ouvre normalement, module invisible.
 - **Ne pas remplacer l'empreinte** du module par celle d'Espressif : son origine est décalée de 2,7 mm, les pistes ne tomberaient plus sur les pastilles. Le décalage du modèle 3D en tient compte.
-- **Prise USB-C et fusible** : modèles à ajouter une fois les références choisies, pour vérifier l'encombrement dans le boîtier.
+- **Prise USB-C** : modèle de remplacement, celui de la GCT USB4105 (fourni avec KiCad). Mêmes positions de pastilles que l'empreinte HCTL, à 0,07 mm près : l'encombrement est proche, pas garanti identique.
+- **Fusible** : modèle 1210 agrandi à la taille d'un 1812, hauteur approximative.
+- Ces deux modèles ne servent qu'à l'affichage ; à remplacer quand les références seront choisies.
 
 **Ordre conseillé :** fixer le boîtier d'abord. Les points 1, 3 et 4 obligent à refaire une partie du routage, et la taille de la carte en dépend aussi.
 

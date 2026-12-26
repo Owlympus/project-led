@@ -11,7 +11,7 @@
 //! the computer, with made-up times.
 //!
 //! `Scene<N>` is generic over the number of pixels `N` (a *const generic*,
-//! like an array's length): 30 on the lamp, 5 in the tests.
+//! like an array's length): 40 on the lamp, 5 in the tests.
 
 use crate::color::Rgbcct;
 use crate::effect::{StatusSignal, crossfade, frame_preview};

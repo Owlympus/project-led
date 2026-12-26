@@ -270,7 +270,7 @@ Ajoutés aussi : MOSFET prévu pour ce courant, 100 kΩ sur GPIO2, 22 Ω sur D+ 
 - **Contour et trous de fixation** : dépendent du pied. Si le contour change beaucoup, une partie du routage sera à reprendre.
 - **Références** : une par pièce, dans le tableau plus haut ; stock à revérifier.
 - **Soudure à la main** à prévoir pour les pièces traversantes (J1, J3, J4, C1), si le fabricant ne les pose pas.
-- **Firmware** : le module a 4 Mo de flash (8 Mo sur la carte de développement) ; table des partitions à vérifier.
+- **Firmware** : le module a 4 Mo de flash (8 Mo sur la carte de développement). Le programme y tient (2,08 Mo, 50 % de la place), mais pas en double exemplaire, ce que demanderait une mise à jour sans fil (non prévue). Si on la veut un jour : variante 8 Mo, ESP32-C6-MINI-1-H8, à choisir avant la commande.
 
 **Vue 3D** (⌥ + 3 sur Mac, ou *Affichage → Visualiseur 3D*) : KiCad 10.0.9 ne fournit pas les modèles 3D du module (U3), de la prise USB-C (J2) et du fusible (F1). Leurs empreintes sont bien sur la carte : sans effet sur la fabrication.
 - **Module** : relié au modèle 3D de la [bibliothèque d'Espressif](https://github.com/espressif/kicad-libraries), à installer pour le voir (gestionnaire de plugins et de contenu de KiCad). Sans elle, la carte s'ouvre normalement, module invisible.
@@ -303,4 +303,4 @@ Ajoutés aussi : MOSFET prévu pour ce courant, 100 kΩ sur GPIO2, 22 Ω sur D+ 
 - [x] Valider la prise jack, le fusible, le MOSFET et la Zener (propriétaire, 2026-12-26)
 - [x] Comparer les quatre derniers brochages à leurs fiches (2026-12-26)
 - [ ] Taille de la carte selon le boîtier (le routage sera alors à reprendre)
-- [ ] Firmware : vérifier la table des partitions avec 4 Mo de flash
+- [x] Firmware : 2,08 Mo sur les 4,13 Mo disponibles avec 4 Mo de flash, table des partitions par défaut (2026-12-26)

@@ -26,7 +26,8 @@ Plus grave : en attendant, le RMT **reboucle** sur l'ancien paquet. La vraie ban
   - avant : la bande part d'une image propre, quel que soit le niveau que le SPI a laissé sur la ligne entre deux images ;
   - après : la bande affiche l'image.
 
-  Tampon : 120 + 30 × 20 + 120 = **840 octets** ; envoi : **~2,6 ms**.
+  Tampon : 120 + 30 × 20 + 120 = **840 octets** ; envoi : **~2,1 ms**.
+  **Mise à jour (2026-12-26) :** pour les lampes de 2 m (40 pixels, ADR-0020), **1 040 octets** et **~2,6 ms**.
 - Le tampon de travail du DMA (1 024 octets) contient une image entière : elle n'est jamais envoyée en deux morceaux.
 - Même broche (**GPIO2**, sortie MOSI) : le câblage ne change pas.
 - La **LED de la carte reste sur le RMT** : ses 25 impulsions tiennent d'un coup dans sa mémoire, sans rechargement.

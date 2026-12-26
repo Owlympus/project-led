@@ -39,7 +39,7 @@ flowchart LR
         ws --> spi["SPI + DMA"]
     end
 
-    spi --> strip["💡 Bande WS2805<br/>30 pixels RGBCCT"]
+    spi --> strip["💡 Bande WS2805<br/>40 pixels RGBCCT"]
     btn["👆 Bouton TTP223"] --> fw
 ```
 
@@ -58,7 +58,7 @@ Le code est découpé pour que tout ce qui ne dépend pas du matériel soit **te
 | Élément | Choix |
 |---|---|
 | Microcontrôleur | ESP32-C6 (carte de dev Waveshare ESP32-C6-DEV-KIT-N8) |
-| Bande | WS2805 RGBCCT, 12 V, 60 LEDs/m, 1,5 m (30 pixels de 3 LEDs) |
+| Bande | WS2805 RGBCCT, 12 V, 60 LEDs/m, 2 m par lampe (40 pixels de 3 LEDs) |
 | Alimentation | 12 V 36 W pour la bande (bloc externe sur le cordon prévu pour la lampe finale), abaisseur LM2596 vers 5 V pour la carte |
 | Signal | Adaptateur de niveau 74AHCT125 (3,3 V → 5 V) |
 | Bouton | Capteur tactile TTP223 (optionnel) |

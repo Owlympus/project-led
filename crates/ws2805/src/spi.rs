@@ -132,6 +132,6 @@ mod tests {
 
     #[test]
     fn the_whole_strip_fits_a_small_buffer() {
-        assert_eq!(buffer_len(30), 840, "30 pixels: 600 bytes + 2 × 120");
+        assert_eq!(buffer_len(40), 1040, "40 pixels: 800 bytes + 2 × 120");
     }
 }

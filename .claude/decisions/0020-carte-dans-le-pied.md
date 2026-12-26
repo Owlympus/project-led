@@ -26,7 +26,7 @@ Le pied est en deux parties : un **socle en acier**, qui fait le poids, et un **
 - La carte peut garder à peu près sa taille, raccourcie pour que l'antenne dépasse (voir la relecture dans `hardware/lamp-board/README.md`).
 - Chaque lampe consomme jusqu'à **30 W** pour la bande, soit ~2,8 A en 12 V avec la carte. Un bloc de 3 A (prévu dans l'ADR-0018 pour 1,5 m) n'a presque plus de marge : prévoir un bloc de **12 V 5 A par lampe**, à confirmer après mesure.
 - La carte est à revoir pour ce courant : fusible, prise jack, MOSFET d'entrée.
-- Firmware : passer de 30 à 40 pixels, et agrandir la mémoire d'envoi (`DMA_TX_BYTES`, 1 024 octets pour une image de 1 040).
+- Firmware : passer de 30 à 40 pixels, et agrandir la mémoire d'envoi (`DMA_TX_BYTES`, 1 024 octets pour une image de 1 040). **Fait (2026-12-26)** : `DMA_TX_BYTES` est maintenant calculé d'après le nombre de pixels.
 
 **Pas encore décidé** (propositions à confirmer) :
 - tube : ~40 mm de diamètre extérieur, opale ou satiné, d'une pièce ou en deux fois 1 m, après un essai de diffusion (les LED sont espacées de 16,7 mm) ;

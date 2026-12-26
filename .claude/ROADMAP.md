@@ -56,7 +56,8 @@
 - [ ] **5. Boîtier** : tube acrylique, diffusion, dissipation thermique
   - [x] Emplacement de la carte : dans le pied, lampe debout (ADR-0020, 2026-12-26)
   - [x] Longueur : deux lampes de 2 m (40 pixels chacune), 1 m de bande en réserve (2026-12-26)
-  - [ ] Firmware : 40 pixels (`STRIP_PIXELS`) et `DMA_TX_BYTES` agrandi (image de 1 040 octets)
+  - [x] Firmware : 40 pixels (`STRIP_PIXELS`), `DMA_TX_BYTES` calculé d'après ce nombre (image de 1 040 octets) (2026-12-26)
+  - [ ] Sur la vraie bande : les 40 pixels s'allument, vagues et ambiances vont jusqu'au bout
   - [ ] Bloc 12 V 5 A par lampe, à confirmer après mesure de la consommation
   - [ ] Essai de diffusion (papier sulfurisé à 15, 20 et 30 mm de la bande), puis choix du tube
   - [x] Principe du pied : socle en acier et corps imprimé par un service en ligne (2026-12-26)
@@ -76,7 +77,7 @@
   - [x] Prise jack, fusible, MOSFET et Zener validés ; quatre derniers brochages vérifiés (2026-12-26)
   - [x] Une référence exacte proposée pour chaque pièce (2026-12-26)
   - [x] Références validées ; tour du module conforme à la fiche d'Espressif, C9 passé à 22 µF (2026-12-26)
-  - [ ] Firmware : vérifier qu'il tient dans les 4 Mo de flash du module
+  - [x] Firmware : tient dans les 4 Mo de flash du module (2,08 Mo, 50 % ; 2026-12-26)
   - [ ] Taille définitive et trous de fixation selon le pied, puis commande
 
 ## Relecture du code (après les premiers essais)
@@ -108,7 +109,8 @@
 - ~~Génération de l'Apple TV 4K (Thread possible ou non) ?~~ 3ᵉ génération 128 Go avec Ethernet (A2843, 2026-12-07) : routeur de bordure Thread, donc **Matter sur Thread possible** avec la C6, sans autre matériel. Les lampes restent en Wi-Fi pour l'instant : Thread n'aiderait pas à synchroniser les ambiances entre lampes, il faudra de toute façon un canal à nous (cf. projet master/slave).
 - Boîtier : lampe debout, carte dans le pied, deux exemplaires de 2 m (ADR-0020) ; tube et cotes du pied encore à choisir. Contraintes connues : pas de métal autour de l'antenne, et la **prise USB-C accessible à l'arrière** de la lampe, pour le débogage (logs avec `cargo run`, reflash).
 - L'app Maison envoie-t-elle les couleurs en teinte/saturation ou en XY ? (Les deux sont gérés, XY via `rs-matter`.) Accepte-t-elle la lampe sans le cluster Groups (ADR-0010) ?
-- Lampe finale : la C6-Zero (4 Mo) suffit-elle pour le firmware Matter ? (A priori oui : 2,08 Mo en `--release` le 2026-11-25.)
+- ~~4 Mo de flash suffisent-ils pour le firmware Matter ?~~ Oui (2026-12-26) : 2,08 Mo en `--release`, 50 % de la place.
+- Mise à jour sans fil un jour ? Elle demande deux copies du programme, et il manque ~48 Ko pour cela dans 4 Mo. Si oui, prendre le module en 8 Mo (ESP32-C6-MINI-1-H8), à décider avant de commander la carte.
 - ~~Les 24 Ko de la partition NVS suffisent-ils aux données Matter ?~~ Oui (2026-11-25) : ~3 Ko de données pour 13 clés, dont les 2 *fabrics* (1155 et 1170 octets) et l'abonnement (526 octets). (ADR-0011)
 
 ## Idées pour plus tard
@@ -129,7 +131,7 @@ Matter (et l'app Maison) ne connaît qu'**une couleur par endpoint** : pas de d�
 - **Effets autour de la couleur choisie** dans Maison (dégradé, vague, respiration), dans `led_core`.
 - **Plusieurs segments = plusieurs endpoints** (ex. 3 zones de 10 pixels) : natif, mais 3 tuiles pour une barre.
 - **Canal à nous** pour le contrôle fin : le projet master/slave. (Une page web sur la lampe a été écartée le 2026-12-07 : l'app Maison montre déjà l'état et les ambiances, le débogage passe par l'USB-C, et `rs-matter-embassy` ne donne pas accès au TCP sans patch.)
-- Préalable commun : une fonction de rendu « état → 30 pixels » dans `led_core`.
+- Préalable commun : une fonction de rendu « état → 40 pixels » dans `led_core`.
 
 ### Autres idées
 

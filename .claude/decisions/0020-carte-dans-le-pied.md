@@ -22,7 +22,7 @@ Le pied est en deux parties : un **socle en acier**, qui fait le poids, et un **
 ## Conséquences
 - Le tube peut rester fin et éclairé sur toute sa longueur.
 - Le pied est à dessiner ; la carte est surélevée pour que l'antenne reste à 15 mm au moins de l'acier. Wi-Fi à vérifier en vrai.
-- Les prises jack et USB-C sortent à l'arrière du pied ; les fils de la bande montent dans le tube.
+- La prise jack, vissée dans la partie imprimée du pied, et la prise USB-C de la carte sortent à l'arrière ; les fils de la bande montent dans le tube.
 - La carte peut garder à peu près sa taille, raccourcie pour que l'antenne dépasse (voir la relecture dans `hardware/lamp-board/README.md`).
 - Chaque lampe consomme jusqu'à **30 W** pour la bande, soit ~2,8 A en 12 V avec la carte. Un bloc de 3 A (prévu dans l'ADR-0018 pour 1,5 m) n'a presque plus de marge : prévoir un bloc de **12 V 5 A par lampe**, à confirmer après mesure.
 - La carte est à revoir pour ce courant : fusible, prise jack, MOSFET d'entrée.

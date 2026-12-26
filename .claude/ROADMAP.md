@@ -72,6 +72,7 @@
   - [x] Routage : toutes les pistes, DRC sans connexion manquante ni erreur de piste (2026-12-08)
   - [x] Relecture du circuit : liaisons justes, 5 points à régler avant la commande (2026-12-26, voir la fiche)
   - [x] Corrections de la relecture : carte version 0.2, replacée et reroutée (2026-12-26)
+  - [x] Entrée 12 V : prise jack vissée dans le pied, bornier 2 points sur la carte (version 0.3, 2026-12-26)
   - [ ] Valider les références proposées, finir les vérifications (*Avant la commande* dans la fiche)
   - [ ] Taille définitive et trous de fixation selon le pied, puis commande
 

@@ -2,7 +2,7 @@
 
 Circuit imprimé de la lampe ([ADR-0019](../../.claude/decisions/0019-circuit-imprime-puce-sur-la-carte.md)), alimenté par un bloc 12 V externe ([ADR-0018](../../.claude/decisions/0018-alimentation-externe-12v.md)).
 
-**Statut : proposition, pas prête à commander** (voir *Relecture du circuit*). Premier jet du schéma dans `lamp-board.kicad_sch` (section *Schéma*). Les références de composants ne sont pas encore décidées ; chaque valeur marquée « à vérifier » doit être contrôlée dans la fiche technique avant le schéma KiCad.
+**Statut : version 0.2, prête à relire, pas encore à commander** (2026-12-26). Les 5 points de la relecture sont corrigés dans le schéma et le circuit. Les références de composants restent des **propositions**, et le contour dépend encore du pied (voir *Avant la commande*).
 
 ## Vue d'ensemble
 
@@ -34,8 +34,8 @@ Points clés :
 | Rôle | Proposition | Notes |
 |---|---|---|
 | Prise | Jack **5,5 × 2,1 mm**, traversant, centre positif | Standard des blocs 12 V (ADR-0018, à confirmer) |
-| Fusible | **Fusible réarmable** (PTC), ~2,5 à 3 A de courant de maintien, ≥ 16 V | Bande de 2 m : 30 W max → 2,5 A ; reste de la carte < 0,3 A. Valeur à relever, voir *Relecture du circuit* |
-| Anti-inversion | **MOSFET canal P** (≥ 20 V, ≥ 5 A, V<sub>GS</sub> max ±20 V, ex. famille AO4407), grille à la masse par une résistance | Presque aucune perte, contrairement à une diode (~0,8 W perdus à 2 A). V<sub>GS</sub> ±20 V : à 12 V, un MOSFET limité à ±12 V serait à sa limite |
+| Fusible | **Fusible réarmable** (PTC) **5 A** de maintien, 30 V, format 2920 | Bande de 2 m : 30 W max → 2,5 A ; reste de la carte < 0,3 A, soit ~2,8 A. Le maintien baisse à chaud : 3,3 A à 60 °C |
+| Anti-inversion | **MOSFET canal P** **AO4407A** (−30 V, −12 A, V<sub>GS</sub> max ±25 V), grille à la masse par une résistance, **Zener de 12 V** entre grille et source | Presque aucune perte (~0,1 W à 2,8 A), contrairement à une diode. La Zener limite la tension de grille pendant une surtension |
 | Surtension | **Diode TVS** SMBJ15A (15 V de tension de veille) | Pointes à la connexion du bloc |
 | Réserve de la bande | **1000 µF / 25 V**, électrolytique traversant | 16 V minimum ; 25 V pour la marge |
 
@@ -85,7 +85,7 @@ Sources : [fiche du module ESP32-C6-MINI-1](https://documentation.espressif.com/
 |---|---|---|
 | Prise | USB-C femelle 16 broches, montage en surface | Posée par le fabricant |
 | CC1, CC2 | **5,1 kΩ** chacune vers la masse | Pour que le Mac fournisse le 5 V |
-| D+ / D− | GPIO13 (D+) et GPIO12 (D−), en reliant les deux rangées de la prise | La prise USB-C est réversible |
+| D+ / D− | GPIO13 (D+) et GPIO12 (D−), en reliant les deux rangées de la prise ; 22 Ω en série sur chacune | La prise USB-C est réversible ; résistances prévues par Espressif |
 | Protection | Protection contre les décharges électrostatiques sur D+ / D− et VBUS (ex. USBLC6-2SC6) | La prise est à l'extérieur de la lampe |
 
 ### 6. Bande
@@ -94,6 +94,7 @@ Sources : [fiche du module ESP32-C6-MINI-1](https://documentation.espressif.com/
 |---|---|---|
 | Adaptateur de niveau | **74AHCT1G125** (une seule porte, SOT-23-5), alimenté par +5V_BUCK, 100 nF au plus près ; OE à la masse | Remplace le 74AHCT125 à quatre portes |
 | Résistance série | 330 Ω entre la sortie et DIN | Comme sur la plaque d'essai |
+| Tirage de GPIO2 | 100 kΩ vers la masse | La ligne de la bande ne flotte pas pendant le démarrage |
 | Connecteur | **Bornier 4 points** (ou connecteur JST), dans l'ordre de la bande : +12 V, DIN, BIN, GND | BIN relié à la masse sur la carte (comme aujourd'hui). Le câble de la bande se termine en JST SM : prévoir l'adaptation |
 
 ### 7. Bouton tactile
@@ -113,6 +114,7 @@ Sources : [fiche du module ESP32-C6-MINI-1](https://documentation.espressif.com/
 |---|---|
 | `VIN_RAW` | Jack (+) → fusible |
 | `VIN_FUSED` | Fusible → MOSFET anti-inversion |
+| `Q1_GATE` | Grille du MOSFET → 10 kΩ vers GND, Zener 12 V vers `+12V` |
 | `+12V` | MOSFET → TVS, 1000 µF, entrée AP63205 (VIN, EN), bornier bande +12 V |
 | `SW` | AP63205 SW → inductance, condensateur d'amorçage |
 | `+5V_BUCK` | Inductance → 2 × 22 µF, FB de l'AP63205, VCC du 74AHCT1G125, diode Schottky → `+5V_SYS` |
@@ -121,14 +123,15 @@ Sources : [fiche du module ESP32-C6-MINI-1](https://documentation.espressif.com/
 | `+3V3` | Sortie du régulateur → module 3V3, tirages de EN, GPIO8, GPIO9, connecteur du bouton |
 | `EN` | Module EN → 10 kΩ, 1 µF, bouton Reset |
 | `GPIO9` | Module → bouton Boot, tirage |
-| `GPIO2` | Module → entrée A du 74AHCT1G125 |
+| `GPIO2` (`STRIP_DATA_3V3`) | Module → entrée A du 74AHCT1G125, 100 kΩ vers GND |
 | `STRIP_DIN` | Sortie Y du 74AHCT1G125 → 330 Ω → bornier DIN |
 | `GPIO3` | Module → connecteur du bouton tactile |
-| `USB_DP` / `USB_DN` | Module GPIO13 / GPIO12 → protection → USB-C D+ / D− |
+| `USB_DP_MCU` / `USB_DN_MCU` | Module GPIO13 / GPIO12 → 22 Ω |
+| `USB_DP` / `USB_DN` | 22 Ω → protection → USB-C D+ / D− |
 | `CC1` / `CC2` | USB-C → 5,1 kΩ → GND |
 | `GND` | Commune : jack (−), bande GND et BIN, USB-C, tout le reste ; plan de masse sur une face |
 
-## Schéma (première version, 2026-12-07)
+## Schéma (version 0.2, 2026-12-26)
 
 - `lamp-board.kicad_pro` / `lamp-board.kicad_sch` : le projet KiCad (KiCad 10), sur une page A3 en 7 blocs numérotés comme cette fiche.
 - `lamp-board.pdf` : le même schéma en PDF, pour le relire sans KiCad (ou sur GitHub). À réexporter après chaque changement :
@@ -147,17 +150,18 @@ Sources : [fiche du module ESP32-C6-MINI-1](https://documentation.espressif.com/
 kicad-cli sch erc --severity-all lamp-board.kicad_sch
 ```
 
-La liste des liaisons exportée par KiCad (`kicad-cli sch export netlist`) a aussi été comparée signal par signal à la section *Liaisons* ci-dessus : 22 signaux, identiques.
+La liste des liaisons exportée par KiCad (`kicad-cli sch export netlist`) a aussi été relue après les modifications : 24 signaux, conformes à la section *Liaisons* ci-dessus.
 
-### Références retenues pour ce premier jet
+### Références proposées
 
-Toutes **à vérifier** (fiche technique, puis disponibilité chez le fabricant de cartes) avant la commande :
+Les codes `C…` sont ceux de LCSC / JLCPCB ; stock vu le 2026-12-26, à revérifier au moment de commander.
 
 | Repère | Valeur / référence | Empreinte | Point à vérifier |
 |---|---|---|---|
-| J1 | Jack 5,5 × 2,1 mm | `BarrelJack_Horizontal` (générique) | Empreinte de la prise réellement choisie ; **quelle broche est le centre (+)** |
-| F1 | Fusible réarmable, 2,5 A de maintien, 16 V | 1812 | Référence exacte, courant de déclenchement |
-| Q1 | **AO3407A** (MOSFET P, SOT-23, −30 V, V<sub>GS</sub> ±20 V) | SOT-23 | Courant et résistance à 2 A ; brochage G-S-D |
+| J1 | **XKB DC-005-5A-2.0** (`C381116`), 5 A, jack 5,5 × 2,1 mm | `BarrelJack_Horizontal` (générique) | Broches conformes à la fiche (centre = +). Axe de 2,0 mm : à essayer avec la fiche du bloc |
+| F1 | **LUTE 2920L500/30GR** (`C19078763`), 5 A de maintien, 30 V | 2920 | 3,77 A à 50 °C, 3,32 A à 60 °C. Déclenche à 10 A : avec un bloc de 5 A, c'est surtout la protection du bloc qui agira |
+| Q1 | **AO4407A** (`C16072`), MOSFET P −30 V, V<sub>GS</sub> ±25 V | SOIC-8 | Brochage conforme à la fiche |
+| D4 | **BZT52C12** (`C173429`), Zener 12 V | SOD-123 | |
 | R1 | 10 kΩ (grille de Q1 vers la masse) | 0603 | |
 | D1 | **SMBJ15CA** (TVS bidirectionnelle) | SMB | |
 | C1 | 1000 µF / 25 V | radial 10 mm, pas de 5 mm | Hauteur dans le boîtier |
@@ -179,22 +183,24 @@ Toutes **à vérifier** (fiche technique, puis disponibilité chez le fabricant 
 | U5 | **74AHCT1G125** | SOT-23-5 | |
 | C12 | 100 nF | 0603 | |
 | R7 | 330 Ω | 0603 | |
+| R8 | 100 kΩ (GPIO2 vers la masse) | 0603 | |
+| R9, R10 | 22 Ω (D−, D+) | 0603 | |
 | J4 | Connecteur 3 points pour le TTP223 | JST PH 2 mm | |
 
-## Circuit imprimé (routé, 2026-12-08)
+## Circuit imprimé (version 0.2, 2026-12-26)
 
 ![Vue de dessus de la carte routée](lamp-board-top.png)
 
 ![Vue de dessous (plan de masse)](lamp-board-bottom.png)
 
-`lamp-board.kicad_pcb` contient les 36 empreintes, reliées au schéma (« Mettre à jour le PCB depuis le schéma », F8, les retrouvera), placées par bloc :
+`lamp-board.kicad_pcb` contient les 40 empreintes, reliées au schéma, placées par bloc :
 
-- **Contour provisoire de 80 × 30 mm** : la carte ira dans le pied de la lampe ([ADR-0020](../../.claude/decisions/0020-carte-dans-le-pied.md)) ; contour à reprendre quand les cotes du pied seront fixées.
+- **Contour provisoire de 74,6 × 30 mm** (l'antenne dépasse d'environ 5,4 mm en plus) : la carte ira dans le pied de la lampe ([ADR-0020](../../.claude/decisions/0020-carte-dans-le-pied.md)), dont les cotes ne sont pas encore fixées.
 - **Bord gauche = arrière de la lampe** : prise jack (J1) et prise USB-C (J2), tournées vers l'extérieur.
-- **Bord droit** : le module, antenne au ras du bord. La zone interdite de l'antenne (dessinée dans l'empreinte) déborde de la carte et rien n'est placé dedans, mais la carte reste sous l'antenne : à corriger (relecture, point 4).
-- **Bord du bas** : le bornier de la bande (J3), câbles prévus vers l'extérieur ; il est monté à l'envers, à corriger (relecture, point 1).
+- **Bord droit** : le module, dont l'antenne **dépasse de la carte**, comme le recommande Espressif. Garder 15 mm libres autour dans le pied, bande et acier compris.
+- **Bord du bas** : le bornier de la bande (J3), entrée des fils vers l'extérieur. De gauche à droite, vu de dessus avec les prises à gauche : **+12V, DIN, BIN, GND**, écrits sur la carte.
 - Entre les deux : protection d'entrée et 1000 µF à gauche, abaisseur au milieu, 5 V / 3,3 V puis découplage et boutons autour du module, adaptateur de niveau près du bornier.
-- **Plan de masse** (GND) sur toute la face arrière, et remplissage de masse sur la face avant autour des pistes (sauf sous l'antenne).
+- **Plan de masse** (GND) sur toute la face arrière, et remplissage de masse sur la face avant autour des pistes.
 
 **Classes de pistes** (dans le projet, *Fichier → Configuration de la carte → Classes d'équipotentielles*) :
 
@@ -206,24 +212,23 @@ Toutes **à vérifier** (fiche technique, puis disponibilité chez le fabricant 
 
 Règles minimales réglées pour un fabricant courant à deux couches (pistes et isolements ≥ 0,15 mm, vias ≥ 0,5 mm / perçage 0,3 mm, 0,3 mm du bord), un peu au-dessus des limites de JLCPCB.
 
-**Routage (2026-12-08)**, fait par Claude avec un petit routeur automatique écrit pour l'occasion (grille de 0,05 mm, deux couches, KiCad pour lire la carte et y écrire les pistes) : 245 segments de piste, 66 vias.
+**Routage**, refait par Claude avec un petit routeur automatique écrit pour l'occasion, puis relu sur l'image du cuivre : 243 segments de piste, 161 vias.
 
-- Ordre : 12 V, abaisseur (`SW`, `BST`, `+5V_BUCK`), USB, alimentations 5 V et 3,3 V, puis les signaux ; la masse en dernier, chaque pastille de masse rejoignant le plan du dos par un via tout proche (25 vias de masse).
-- La face avant porte presque tout ; la face arrière (le plan de masse) n'a que de courts passages, pour ne pas le découper.
-- Largeurs des classes tenues, sauf là où la pastille est trop étroite : le 12 V passe en 0,6 mm sur les derniers 0,2 mm vers U1 ; une partie de `VBUS` en 0,4 mm ; les signaux de la prise USB-C (`CC1`, `CC2`, D+ et D−) en 0,2 mm à la sortie de la prise.
-- **Isolement de la classe `Default` passé de 0,2 à 0,15 mm** : les pastilles de la prise USB-C sont au pas de 0,5 mm (0,2 mm entre elles), on ne pouvait pas en sortir avec 0,2 mm. 0,15 mm reste au-dessus du minimum de JLCPCB (0,1 mm).
-- Règle ajoutée dans `lamp-board.kicad_dru` : une seule branche de raccord thermique suffit pour les pastilles de masse sur le remplissage avant (elles sont déjà reliées par piste et via).
+- **12 V** : larges plages de cuivre de la prise jack jusqu'au bornier, pas seulement des pistes.
+- **Abaisseur** : C3 puis C2 juste sous U1, sur la face avant, avec leurs vias de masse à côté ; plages de cuivre pour `SW` et `+5V_BUCK`.
+- **Module** : 4 vias de masse sous son plot central ; C10 (100 nF) au plus près de la broche 3V3, puis C9.
+- **Face arrière** : presque entièrement de la masse, avec seulement quelques courts passages.
+- **Isolement de la classe `Default` : 0,15 mm**, nécessaire pour sortir de la prise USB-C (pastilles au pas de 0,5 mm) ; au-dessus du minimum de JLCPCB (0,1 mm).
+- Règle de `lamp-board.kicad_dru` : une seule branche de raccord thermique suffit pour les pastilles de masse sur le remplissage avant (elles sont déjà reliées par piste et via).
 
 **Contrôle des règles (DRC), avec comparaison au schéma :**
-- parité avec le schéma : **0 différence** ;
-- **0 connexion manquante**, 0 erreur de piste ;
-- restent les 2 erreurs dans l'empreinte de la prise USB-C elle-même (0,185 mm entre deux pastilles de masse et un trou de fixation, pour 0,2 mm demandés) : à revoir avec l'empreinte de la prise réellement choisie ;
-- des avertissements de sérigraphie (textes qui se chevauchent ou coupés par le bord, là où les prises dépassent) : sans conséquence, à ranger avant la commande.
+- **0 différence** avec le schéma, **0 connexion manquante**, 0 erreur de piste ;
+- restent 2 erreurs dans l'empreinte de la prise USB-C elle-même (0,185 mm entre une pastille de masse et un trou de fixation, pour 0,2 mm demandés) : à montrer au fabricant ;
+- 10 avertissements de sérigraphie (8 contours coupés par le bord, là où les prises dépassent, et 2 traits sur du cuivre nu) : sans conséquence.
 
-**À relire à l'œil avant de commander** (un routeur automatique respecte les règles, pas toujours le bon sens) :
-- la boucle de l'abaisseur (C2, C3, U1, L1, C5, C6) et ses vias de masse ;
-- quelques pistes passent sous le module (face avant, sous son corps, hors zone d'antenne) : admis en général, à confirmer avec le guide de conception d'Espressif ;
-- D+ et D− font environ 60 mm chacun, sans être tracés en paire serrée : suffisant en USB pleine vitesse (12 Mbit/s).
+**À savoir :**
+- quelques pistes passent sous le module, hors zone d'antenne : admis en général, à confirmer avec le guide d'Espressif ;
+- D+ et D− font environ 60 et 70 mm, sans être tracés en paire serrée : suffisant en USB pleine vitesse (12 Mbit/s).
 
 **Attention :** KiCad réenregistre le projet (`.kicad_pro`) en se fermant. Ne pas modifier ces fichiers hors de KiCad pendant qu'il les a ouverts (fichiers `~*.lck` présents), sinon ses réglages en mémoire écrasent les modifications.
 
@@ -242,42 +247,25 @@ kicad-cli pcb drc --schematic-parity lamp-board.kicad_pcb
 
 ## Relecture du circuit (2026-12-26)
 
-**Verdict : liaisons justes, mais carte pas prête à commander.** Relecture faite par Claude à partir des fichiers KiCad et des fiches techniques. Rien n'est encore modifié dans le schéma ni dans le circuit ; les corrections ci-dessous sont des **propositions**.
+La première version du circuit avait 5 défauts, tous corrigés dans la version 0.2 :
 
-Vérifié :
-- schéma et circuit comparés pastille par pastille : 171 pastilles, 0 écart ;
-- brochages de l'AP63205 et de l'ESP32-C6-MINI-1 conformes à leurs fiches ; valeurs autour de l'AP63205 (4,7 µH, 10 µF, 2 × 22 µF, 100 nF) et de EN (10 kΩ, 1 µF) aussi ;
-- GPIO2 (bande) et GPIO3 (bouton) conformes au firmware ;
-- ERC et DRC relancés avec KiCad 10.0.9 (2026-12-26). ERC : 0 erreur, 0 avertissement. DRC : 0 connexion manquante, 0 différence avec le schéma ; restent les 2 erreurs connues de l'empreinte USB-C et 28 avertissements de sérigraphie.
+| # | Défaut | Correction |
+|---|---|---|
+| 1 | Bornier J3 monté à l'envers (fils vers l'intérieur) | Tourné de 180° ; ordre des fils écrit sur la carte |
+| 2 | Fusible trop faible pour 2 m de bande (~2,8 A) | 5 A de maintien, 3,3 A à 60 °C |
+| 3 | Condensateurs d'entrée de l'abaisseur trop loin de U1 | C2 et C3 collés à U1, vias de masse à côté |
+| 4 | Carte présente sous l'antenne | Carte raccourcie, l'antenne dépasse |
+| 5 | Grille de Q1 sans protection contre les surtensions | Zener de 12 V (D4) |
 
-### À régler avant la commande
+Ajoutés aussi : prise jack et MOSFET prévus pour ce courant, 100 kΩ sur GPIO2, 22 Ω sur D+ et D−, vias de masse sous le module, C9 et C10 rapprochés.
 
-| # | Point | Constat | Correction proposée |
-|---|---|---|---|
-| 1 | **Sens du bornier J3** | L'entrée des fils est tournée vers l'intérieur de la carte. **Confirmé** dans la vue 3D de KiCad (2026-12-26) | Tourner J3 de 180°, ce qui inverse l'ordre des fils, et refaire ses pistes |
-| 2 | **Fusible F1 trop faible** | Pour une lampe de 2 m (ADR-0020) : jusqu'à ~2,8 A consommés, au-dessus des 2,5 A de maintien à 20 °C, valeur qui baisse encore avec la chaleur. En 1812, seuls des modèles de 2,6 A limités à [8 V](https://www.digikey.com/en/products/detail/littelfuse-inc/1812L260THDR/2091009) ou [12 V](https://www.lcsc.com/product-detail/C519813.html) ont été trouvés | Fusible d'au moins ~4 A de maintien à 20 °C, ≥ 16 V, dans un format plus grand ; référence à chercher, tenue à chaud à vérifier dans la fiche |
-| 3 | **Condensateurs d'entrée de l'abaisseur (C2, C3)** | À 4 ou 5 mm de U1 ; le 12 V passe par la face arrière entre eux et U1, et le via de masse le plus proche de C3 est à 3,4 mm. La [fiche de l'AP63205](https://www.diodes.com/assets/Datasheets/AP63200-AP63201-AP63203-AP63205.pdf) les demande au plus près. Risque de parasites | Les coller à U1, liaison 12 V courte sur la face avant, vias de masse juste à côté |
-| 4 | **Antenne au-dessus de la carte** | Le module est au ras du bord : la carte (sans cuivre) reste sous l'antenne. [Espressif](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c6/pcb-layout-design.html) recommande que l'antenne dépasse | Raccourcir la carte d'environ 5,5 mm à droite ; garder 15 mm libres autour de l'antenne dans le boîtier, bande comprise |
-| 5 | **Grille de Q1** | V<sub>GS</sub> limitée à ±20 V, mais D1 peut laisser passer jusqu'à 24,4 V lors d'une surtension | Diode Zener de 12 V entre grille et source ; R1 limite déjà le courant |
+### Avant la commande
 
-### Conséquences des 2 m de bande
-
-Bande : 30 W au maximum, soit 2,5 A ; avec la carte, ~2,8 A (au lieu de ~2,1 A pour 1,5 m). En plus du fusible (point 2) :
-- **Prise jack J1** : choisir une référence donnée pour 5 A.
-- **MOSFET Q1** : l'AO3407A tient 3,5 A à 70 °C, mais chaufferait d'environ 0,4 W ; un modèle plus gros (famille AO4407) serait plus confortable.
-- **Pistes 12 V** : 1,5 mm suffisent (~7 °C d'échauffement à 2,8 A d'après la formule IPC-2221).
-
-### Améliorations conseillées
-
-- **GPIO2** : 100 kΩ vers la masse, pour que la ligne de la bande ne flotte pas au démarrage.
-- **Module (U3)** : vias de masse sous son plot central (aucun aujourd'hui) ; pas obligatoire, mais utile pour la chaleur.
-- **USB** : emplacements de 22 à 33 Ω en série sur D+ et D−, prévus par Espressif.
-- **C9 et C10** plus près de la broche 3V3 du module (~5 et ~7 mm aujourd'hui), le 100 nF en premier.
-
-### Pas vérifié
-
-- Brochages de l'AP2112K, du 74AHCT1G125, de l'USBLC6-2SC6 et de la SS14 : semblent corrects, mais pas comparés à leurs fiches.
-- Prise jack, inductance et prise USB-C : références à choisir.
+- **Rien n'a été essayé en vrai** : commander d'abord le minimum d'exemplaires.
+- **Contour et trous de fixation** : dépendent du pied. Si le contour change beaucoup, une partie du routage sera à reprendre.
+- **Brochages** de l'AP2112K, du 74AHCT1G125, de l'USBLC6-2SC6 et de la SS14 : semblent corrects, mais pas encore comparés à leurs fiches.
+- **Références exactes** de C1, L1, J3, J4, des boutons et des condensateurs : à choisir. L1 : courant de saturation bien au-dessus de 2 A. C1 : diamètre 10 mm, hauteur selon le pied.
+- **Firmware** : le module a 4 Mo de flash (8 Mo sur la carte de développement) ; table des partitions à vérifier.
 
 **Vue 3D** (⌥ + 3 sur Mac, ou *Affichage → Visualiseur 3D*) : KiCad 10.0.9 ne fournit pas les modèles 3D du module (U3), de la prise USB-C (J2) et du fusible (F1). Leurs empreintes sont bien sur la carte : sans effet sur la fabrication.
 - **Module** : relié au modèle 3D de la [bibliothèque d'Espressif](https://github.com/espressif/kicad-libraries), à installer pour le voir (gestionnaire de plugins et de contenu de KiCad). Sans elle, la carte s'ouvre normalement, module invisible.
@@ -292,9 +280,7 @@ Bande : 30 W au maximum, soit 2,5 A ; avec la carte, ~2,8 A (au lieu de ~2,1 A p
   easyeda2kicad --3d --lcsc_id=C2894897
   ```
 
-- **Fusible** : modèle provisoire, un 1210 agrandi à la taille d'un 1812, hauteur approximative ; à remplacer quand la référence sera choisie.
-
-**Ordre conseillé :** fixer le boîtier d'abord. Les points 1, 3 et 4 obligent à refaire une partie du routage, et la taille de la carte en dépend aussi.
+- **Fusible** : modèle provisoire, un 1210 agrandi à la taille d'un 2920, hauteur approximative.
 
 ## À faire
 
@@ -305,7 +291,8 @@ Bande : 30 W au maximum, soit 2,5 A ; avec la carte, ~2,8 A (au lieu de ~2,1 A p
 - [x] Préparer le circuit imprimé : empreintes, contour provisoire, placement par bloc, plan de masse, classes de pistes (2026-12-07)
 - [x] Routage, contrôle des règles de fabrication (DRC) : 0 connexion manquante, 0 erreur de piste (2026-12-08)
 - [x] Relire le circuit : liaisons, fiches techniques, routage (2026-12-26)
-- [ ] Régler les 5 points de la relecture, trancher les améliorations conseillées, puis relancer ERC et DRC
-- [ ] Ranger la sérigraphie
+- [x] Régler les 5 points de la relecture et ajouter les améliorations conseillées ; ERC et DRC relancés (2026-12-26)
+- [x] Ranger la sérigraphie (2026-12-26)
+- [ ] Valider les références proposées (propriétaire)
 - [ ] Taille de la carte selon le boîtier (le routage sera alors à reprendre)
 - [ ] Firmware : vérifier la table des partitions avec 4 Mo de flash

@@ -5,6 +5,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 ## [Non publié]
 
 ### Corrigé
+- 2026-12-26 : **carte de la lampe, version 0.2** : les 5 points de la relecture sont corrigés (bornier retourné, fusible de 5 A, condensateurs collés à l'abaisseur, antenne hors de la carte, Zener sur la grille du MOSFET). MOSFET AO4407A et prise jack 5 A pour les 2 m de bande ; ajout de 100 kΩ sur GPIO2, 22 Ω sur D+ et D−, vias de masse sous le module. Contour provisoire de 74,6 × 30 mm, carte entièrement reroutée, sérigraphie rangée. ERC : 0 ; DRC : 0 connexion manquante, 0 différence avec le schéma, restent les 2 erreurs connues de l'empreinte USB-C. Références proposées, à valider.
 - 2026-12-23 : `led_core` : **blancs intermédiaires trop sombres** : le gamma était appliqué à chaque blanc après le mélange, si bien qu'un blanc à 4200 K donnait 44 % de la lumière d'un blanc pur. Il s'applique maintenant au total des deux blancs, réparti ensuite dans les mêmes proportions (`Rgbcct::gamma_corrected`). Les températures affichées sont aussi plus justes. À voir sur la bande.
 - 2026-12-23 : `led_core` : **couleurs grises à très faible luminosité** : chaque canal non nul était remonté à 1 ; un orange clair à 5 % devenait (1, 1, 1). Seuls le canal le plus fort et ceux qui en sont proches restent allumés (`gamma_channels`). 4 nouveaux tests en tout.
 

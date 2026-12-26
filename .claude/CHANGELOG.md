@@ -18,6 +18,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 - 2026-11-17 : nettoyage : fichiers du simulateur Wokwi (`wokwi.toml`, `diagram.json`, inutiles sans simulation Bluetooth ni de WS2805) ; dépendances inutilisées du firmware (`critical-section`, `portable-atomic`, `tinyrlibc`) ; mentions périmées dans `CLAUDE.md`, `HARDWARE.md`, le ROADMAP et un commentaire de `matter.rs`.
 
 ### Modifié
+- 2026-12-26 : **ADR-0020** : lampe debout, carte dans le pied. ROADMAP (étape 5 découpée), `HARDWARE.md` et fiche de la carte à jour.
 - 2026-12-26 : **module visible en 3D** : `lamp-board.kicad_pcb` pointe vers le modèle 3D de la bibliothèque d'Espressif (à installer dans KiCad). Pistes et pastilles inchangées ; DRC identique.
 - 2026-12-26 : **circuit de la lampe relu** : liaisons justes, mais 5 points à régler avant la commande (sens du bornier, fusible, condensateurs de l'abaisseur, antenne, grille du MOSFET). Détail et corrections proposées dans `hardware/lamp-board/README.md` ; schéma et circuit inchangés. Bornier à l'envers confirmé dans la vue 3D ; ERC et DRC relancés, mêmes résultats qu'au routage. Au passage, la fiche ne dit plus que le placement de l'antenne suit la recommandation d'Espressif.
 - 2026-12-23 : **README mis à jour** : statut réel (la lampe fonctionne sur plaque d'essai), commandes d'installation, limites connues. Au passage, statuts périmés corrigés dans `docs/mise-en-route.md` (guide désormais suivi sur la vraie carte, lien vers l'ADR-0015) et `HARDWARE.md` (carte reçue).

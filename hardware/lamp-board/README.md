@@ -189,7 +189,7 @@ Toutes **à vérifier** (fiche technique, puis disponibilité chez le fabricant 
 
 `lamp-board.kicad_pcb` contient les 36 empreintes, reliées au schéma (« Mettre à jour le PCB depuis le schéma », F8, les retrouvera), placées par bloc :
 
-- **Contour provisoire de 80 × 30 mm** : il dépend du boîtier (étape 5), à reprendre quand il sera défini.
+- **Contour provisoire de 80 × 30 mm** : la carte ira dans le pied de la lampe ([ADR-0020](../../.claude/decisions/0020-carte-dans-le-pied.md)) ; contour à reprendre quand les cotes du pied seront fixées.
 - **Bord gauche = arrière de la lampe** : prise jack (J1) et prise USB-C (J2), tournées vers l'extérieur.
 - **Bord droit** : le module, antenne au ras du bord. La zone interdite de l'antenne (dessinée dans l'empreinte) déborde de la carte et rien n'est placé dedans, mais la carte reste sous l'antenne : à corriger (relecture, point 4).
 - **Bord du bas** : le bornier de la bande (J3), câbles prévus vers l'extérieur ; il est monté à l'envers, à corriger (relecture, point 1).

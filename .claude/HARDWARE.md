@@ -13,7 +13,7 @@
 | Condensateur | ~1000 µF / 16 V minimum, sur l'alimentation de la bande (patte − au GND) | ❌ à acheter |
 | Condensateur | 100 nF entre VCC et GND du 74AHCT125, au plus près de la puce | ❌ à acheter |
 | Bouton | Capteur tactile **TTP223**, alimenté en **3,3 V**, sortie sur GPIO3 (ADR-0012) | ✅ testé sur la carte (2026-11-25) |
-| Boîtier | Tube acrylique diffusant | ❌ plus tard |
+| Boîtier | Tube acrylique diffusant sur un pied qui contient la carte (ADR-0020) | ❌ à dessiner |
 
 ## Carte de développement : Waveshare ESP32-C6-DEV-KIT-N8
 
@@ -44,7 +44,7 @@ Pendant le dev, la carte est alimentée **par l'USB** et la bande par le 12 V. L
 ### Pour la lampe finale
 
 - Candidate plus compacte : **Waveshare ESP32-C6-Zero** (puce C6FH4, **4 Mo** de flash). Il faudra vérifier que le firmware Matter y tient.
-- Antenne : quel que soit le boîtier (pas encore défini), éviter le métal autour de l'antenne intégrée. Le plastique et l'acrylique ne gênent pas.
+- Antenne : la carte est dans le pied (ADR-0020) ; éviter le métal, lest compris, à moins de 15 mm de l'antenne intégrée. Le plastique et l'acrylique ne gênent pas.
 - **Prise USB-C accessible à l'arrière** de la lampe (choix du propriétaire, 2026-12-07) : c'est par là qu'on lit les logs et qu'on reflashe, il n'y aura pas de page web de débogage.
 
 ## Côté maison

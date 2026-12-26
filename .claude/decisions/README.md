@@ -24,5 +24,6 @@ On ne réécrit pas un ADR accepté : si on change d'avis, on en crée un nouvea
 | [0017](0017-bande-en-spi-dma.md) | Piloter la bande avec le SPI et son DMA, plus avec le RMT | Accepté | 2026-11-20 |
 | [0018](0018-alimentation-externe-12v.md) | Alimentation par un bloc 12 V externe, pas de 230 V dans la lampe | Accepté | 2026-12-07 |
 | [0019](0019-circuit-imprime-puce-sur-la-carte.md) | Circuit imprimé : module ESP32-C6 et abaisseur directement sur la carte, schéma KiCad | Accepté | 2026-12-07 |
+| [0020](0020-carte-dans-le-pied.md) | La carte se loge dans le pied de la lampe, pas dans le tube | Accepté | 2026-12-26 |
 
 Modèle : [TEMPLATE.md](TEMPLATE.md)

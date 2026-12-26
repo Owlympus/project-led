@@ -160,35 +160,35 @@ Les codes `C…` sont ceux de LCSC / JLCPCB ; stock vu le 2026-12-26, à revéri
 
 | Repère | Valeur / référence | Empreinte | Point à vérifier |
 |---|---|---|---|
-| J1 | Bornier à vis 2 points, pas de 5,08 mm (`+12V`, `GND`) | Phoenix MKDS 1,5 | Référence exacte |
+| J1 | **Phoenix MKDS 1,5/2-5,08** (1715721, `C480516`), bornier à vis 2 points (`+12V`, `GND`) | Phoenix MKDS 1,5 | 17,5 A ; fil souple jusqu'à 1,5 mm² ; serrage 0,5 à 0,6 Nm |
 | hors carte | **Tensility [54-00151](https://www.digikey.com/en/products/detail/tensility-international-corp/54-00151/9829987)** : prise jack 5,5 × 2,1 mm à visser, 7,5 A / 48 V, filetage M11 × 1, corps en nylon, bornes à souder | montée dans le pied | Valeurs lues chez les distributeurs. Diamètre du trou et épaisseur de paroi maximale : à prendre sur le plan du fabricant avant de dessiner le pied |
 | F1 | **LUTE 2920L500/30GR** (`C19078763`), 5 A de maintien, 30 V | 2920 | 3,77 A à 50 °C, 3,32 A à 60 °C. Déclenche à 10 A : avec un bloc de 5 A, c'est surtout la protection du bloc qui agira |
 | Q1 | **AO4407A** (`C16072`), MOSFET P −30 V, V<sub>GS</sub> ±25 V | SOIC-8 | Brochage conforme à la fiche |
 | D4 | **BZT52C12** (`C173429`), Zener 12 V | SOD-123 | |
-| R1 | 10 kΩ (grille de Q1 vers la masse) | 0603 | |
-| D1 | **SMBJ15CA** (TVS bidirectionnelle) | SMB | |
-| C1 | 1000 µF / 25 V | radial 10 mm, pas de 5 mm | Hauteur dans le boîtier |
-| J3 | Bornier 4 points, pas de 5,08 mm | Phoenix MKDS 1,5 | Ou un connecteur JST ; adaptation au JST SM de la bande |
-| U1 | **AP63205WU** | TSOT-23-6 | Valeurs de la dernière révision de la fiche |
-| L1 | 4,7 µH, 3 A | 5 × 5 mm (FNR5040S) | Courant de saturation, résistance |
-| C2 / C3 / C4 | 10 µF 25 V / 100 nF 50 V / 100 nF | 1206 / 0603 / 0603 | |
-| C5, C6 | 22 µF 16 V | 1206 | |
+| R1 | 10 kΩ (grille de Q1 vers la masse), `C25804` | 0603 | |
+| D1 | **SMBJ15CA** (TVS bidirectionnelle), Littelfuse `C78809` | SMB | |
+| C1 | **Nippon Chemi-Con EKYA250ETD102MJ20S** (`C3008478`), 1000 µF / 25 V, 105 °C | radial 10 mm, pas de 5 mm | **Jusqu'à 21,5 mm de haut** : à prévoir dans le pied. Stock faible (895) |
+| J3 | **Phoenix MKDS 1,5/4-5,08** (1715747, `C5443561`), bornier à vis 4 points | Phoenix MKDS 1,5 | Comme J1 ; adaptation au JST SM de la bande |
+| U1 | **AP63205WU-7**, Diodes Inc. `C2071056` | TSOT-23-6 | Brochage conforme à la fiche |
+| L1 | **cjiang FNR5040S4R7MT** (`C167963`), 4,7 µH | 5 × 5 mm (FNR5040S) | Saturation 3,5 A, échauffement 3 A, 39 mΩ au plus ; l'empreinte est faite pour elle |
+| C2 / C3 / C4 | 10 µF 25 V `C9807` / 100 nF 50 V `C14663` (C3 et C4) | 1206 / 0603 / 0603 | |
+| C5, C6 | 22 µF 25 V, `C12891` | 1206 | 25 V au lieu de 16 V : la céramique perd moins de capacité |
 | D2, D3 | **SS14** (Schottky 1 A, 40 V), MDD `C2480` | SMA | Polarité conforme à la fiche |
 | U2 | **AP2112K-3.3TRG1**, Diodes Inc. `C51118` | SOT-23-5 | Brochage conforme à la fiche ; 600 mA au minimum |
-| C7, C8 | 1 µF | 0603 | |
-| U3 | **ESP32-C6-MINI-1** (4 Mo) | `RF_Module:ESP32-C6-MINI-1` | Zone sans cuivre de l'antenne |
-| C9, C10, C11 | 10 µF, 100 nF, 1 µF | 0805, 0603, 0603 | Valeurs du schéma de référence du module |
-| R2, R3, R4 | 10 kΩ (EN, GPIO9, GPIO8) | 0603 | Tirage de GPIO8 et GPIO9 : tableau des broches de démarrage |
-| SW1, SW2 | Boutons Reset, Boot | CK KMR2 | Accessibilité dans le boîtier |
-| J2 | Prise USB-C 16 broches | HCTL HC-TYPE-C-16P-01A | Disponible et posée par le fabricant |
-| R5, R6 | 5,1 kΩ (CC1, CC2) | 0603 | |
+| C7, C8 | 1 µF 50 V, `C15849` | 0603 | |
+| U3 | **ESP32-C6-MINI-1-N4** (4 Mo), `C5736265` | `RF_Module:ESP32-C6-MINI-1` | 15 mm libres autour de l'antenne |
+| C9, C10, C11 | 10 µF 25 V `C15850`, 100 nF 50 V `C14663`, 1 µF 50 V `C15849` | 0805, 0603, 0603 | Valeurs du schéma de référence du module |
+| R2, R3, R4 | 10 kΩ (EN, GPIO9, GPIO8), `C25804` | 0603 | Tirage de GPIO8 et GPIO9 : tableau des broches de démarrage |
+| SW1, SW2 | **C&K KMR221NGLFS** (`C269272`), boutons Reset et Boot | CK KMR2 | De secours : dans le pied, pas besoin d'y accéder. Version **NG** (sans broche de masse), car l'empreinte n'a pas cette pastille |
+| J2 | **HCTL HC-TYPE-C-16P-01A** (`C2894897`), prise USB-C 16 broches | HCTL HC-TYPE-C-16P-01A | Posée par le fabricant |
+| R5, R6 | 5,1 kΩ (CC1, CC2), `C23186` | 0603 | |
 | U4 | **USBLC6-2SC6**, STMicroelectronics `C7519` | SOT-23-6 | Brochage conforme à la fiche |
 | U5 | **SN74AHCT1G125DBVR**, Texas Instruments `C7484` | SOT-23-5 | Brochage conforme à la fiche |
-| C12 | 100 nF | 0603 | |
-| R7 | 330 Ω | 0603 | |
-| R8 | 100 kΩ (GPIO2 vers la masse) | 0603 | |
-| R9, R10 | 22 Ω (D−, D+) | 0603 | |
-| J4 | Connecteur 3 points pour le TTP223 | JST PH 2 mm | |
+| C12 | 100 nF 50 V, `C14663` | 0603 | |
+| R7 | 330 Ω, `C23138` | 0603 | |
+| R8 | 100 kΩ (GPIO2 vers la masse), `C25803` | 0603 | |
+| R9, R10 | 22 Ω (D−, D+), `C23345` | 0603 | |
+| J4 | **JST B3B-PH-K-S** (`C131339`), connecteur 3 points pour le TTP223 | JST PH 2 mm | Vertical ; prévoir un câble JST PH 3 points |
 
 ## Circuit imprimé (version 0.3, 2026-12-26)
 
@@ -268,7 +268,8 @@ Ajoutés aussi : MOSFET prévu pour ce courant, 100 kΩ sur GPIO2, 22 Ω sur D+ 
 
 - **Rien n'a été essayé en vrai** : commander d'abord le minimum d'exemplaires.
 - **Contour et trous de fixation** : dépendent du pied. Si le contour change beaucoup, une partie du routage sera à reprendre.
-- **Références exactes** de C1, L1, J1, J3, J4, des boutons et des condensateurs : à choisir. L1 : courant de saturation bien au-dessus de 2 A. C1 : diamètre 10 mm, hauteur selon le pied.
+- **Références** : une par pièce, dans le tableau plus haut ; celles qui ne sont pas encore validées restent des propositions. Stock à revérifier.
+- **Soudure à la main** à prévoir pour les pièces traversantes (J1, J3, J4, C1), si le fabricant ne les pose pas.
 - **Firmware** : le module a 4 Mo de flash (8 Mo sur la carte de développement) ; table des partitions à vérifier.
 
 **Vue 3D** (⌥ + 3 sur Mac, ou *Affichage → Visualiseur 3D*) : KiCad 10.0.9 ne fournit pas les modèles 3D du module (U3), de la prise USB-C (J2) et du fusible (F1). Leurs empreintes sont bien sur la carte : sans effet sur la fabrication.
@@ -290,7 +291,9 @@ Ajoutés aussi : MOSFET prévu pour ce courant, 100 kΩ sur GPIO2, 22 Ω sur D+ 
 
 - [ ] Relire cette fiche et le schéma (propriétaire)
 - [x] Installer KiCad (2026-12-07) ; ses bibliothèques officielles suffisent, celle d'Espressif ne sert qu'à voir le module en 3D
-- [ ] Vérifier chaque « à vérifier » dans les fiches techniques, choisir les références exactes (disponibles chez le fabricant de cartes)
+- [x] Choisir une référence exacte et disponible pour chaque pièce (2026-12-26)
+- [ ] Valider ces dernières références (propriétaire)
+- [ ] Confirmer les tirages de EN, GPIO8 et GPIO9 avec le schéma de référence du module
 - [x] Écrire le schéma (`lamp-board.kicad_sch`), passer le contrôle électrique (ERC) : 0 erreur (2026-12-07)
 - [x] Préparer le circuit imprimé : empreintes, contour provisoire, placement par bloc, plan de masse, classes de pistes (2026-12-07)
 - [x] Routage, contrôle des règles de fabrication (DRC) : 0 connexion manquante, 0 erreur de piste (2026-12-08)

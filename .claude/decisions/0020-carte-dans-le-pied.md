@@ -6,7 +6,7 @@
 ## Contexte
 La taille du circuit imprimé (ADR-0019), la place de l'antenne et le côté des prises dépendent de l'endroit où se trouve la carte. Il fallait donc le choisir avant de reprendre le routage.
 
-Contraintes : au moins 15 mm sans métal autour de l'antenne, prises jack et USB-C à l'arrière de la lampe (ADR-0018), une carte de 80 × 30 mm et d'environ 20 mm de haut, et une bande de 15 W/m au maximum (annonce). La bande achetée mesure 5 m.
+Contraintes : au moins 15 mm sans métal autour de l'antenne, prises jack et USB-C à l'arrière de la lampe (ADR-0018), une carte de 80 × 30 mm et d'environ 20 mm de haut (25 mm à prévoir en réalité, voir la fiche : le condensateur de 1000 µF en fait jusqu'à 21,5, plus l'épaisseur de la carte), et une bande de 15 W/m au maximum (annonce). La bande achetée mesure 5 m.
 
 ## Décision
 La lampe est **debout** : un tube diffusant posé sur un **pied qui contient la carte**. Le tube ne contient que la bande et son support.

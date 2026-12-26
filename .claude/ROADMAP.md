@@ -55,7 +55,9 @@
   - [ ] Sur la vraie carte : les tuiles dans l'app Maison, leur renommage, les règles (une seule ambiance, couleur qui la quitte…)
 - [ ] **5. Boîtier** : tube acrylique, diffusion, dissipation thermique
   - [x] Emplacement de la carte : dans le pied, lampe debout (ADR-0020, 2026-12-26)
-  - [ ] Longueur de la lampe
+  - [x] Longueur : deux lampes de 2 m (40 pixels chacune), 1 m de bande en réserve (2026-12-26)
+  - [ ] Firmware : 40 pixels (`STRIP_PIXELS`) et `DMA_TX_BYTES` agrandi (image de 1 040 octets)
+  - [ ] Bloc 12 V 5 A par lampe, à confirmer après mesure de la consommation
   - [ ] Essai de diffusion (papier sulfurisé à 15, 20 et 30 mm de la bande), puis choix du tube
   - [ ] Pied : cotes, lest, fabrication, emplacement du bouton tactile
 - [ ] **6. Circuit imprimé** pour remplacer la plaque d'essai
@@ -97,7 +99,7 @@
 - Bande reçue : consommation réelle en W/m ? (annoncée : 15 W/m, alimentation de 36 W commandée)
 - Températures réelles des blancs de la bande : 3000 K / 6500 K d'après l'annonce (`STRIP_WHITE_CHANNELS`) ; à comparer à l'œil avec une ampoule connue ?
 - ~~Génération de l'Apple TV 4K (Thread possible ou non) ?~~ 3ᵉ génération 128 Go avec Ethernet (A2843, 2026-12-07) : routeur de bordure Thread, donc **Matter sur Thread possible** avec la C6, sans autre matériel. Les lampes restent en Wi-Fi pour l'instant : Thread n'aiderait pas à synchroniser les ambiances entre lampes, il faudra de toute façon un canal à nous (cf. projet master/slave).
-- Boîtier : lampe debout, carte dans le pied (ADR-0020) ; longueur, tube, lest et fabrication du pied encore à choisir. Contraintes connues : pas de métal autour de l'antenne, et la **prise USB-C accessible à l'arrière** de la lampe, pour le débogage (logs avec `cargo run`, reflash).
+- Boîtier : lampe debout, carte dans le pied, deux exemplaires de 2 m (ADR-0020) ; tube, lest et fabrication du pied encore à choisir. Contraintes connues : pas de métal autour de l'antenne, et la **prise USB-C accessible à l'arrière** de la lampe, pour le débogage (logs avec `cargo run`, reflash).
 - L'app Maison envoie-t-elle les couleurs en teinte/saturation ou en XY ? (Les deux sont gérés, XY via `rs-matter`.) Accepte-t-elle la lampe sans le cluster Groups (ADR-0010) ?
 - Lampe finale : la C6-Zero (4 Mo) suffit-elle pour le firmware Matter ? (A priori oui : 2,08 Mo en `--release` le 2026-11-25.)
 - ~~Les 24 Ko de la partition NVS suffisent-ils aux données Matter ?~~ Oui (2026-11-25) : ~3 Ko de données pour 13 clés, dont les 2 *fabrics* (1155 et 1170 octets) et l'abonnement (526 octets). (ADR-0011)

@@ -34,7 +34,7 @@ Points clés :
 | Rôle | Proposition | Notes |
 |---|---|---|
 | Prise | Jack **5,5 × 2,1 mm**, traversant, centre positif | Standard des blocs 12 V (ADR-0018, à confirmer) |
-| Fusible | **Fusible réarmable** (PTC), ~2,5 à 3 A de courant de maintien, ≥ 16 V | Bande : 22,5 W max → 1,9 A ; reste de la carte < 0,3 A |
+| Fusible | **Fusible réarmable** (PTC), ~2,5 à 3 A de courant de maintien, ≥ 16 V | Bande de 2 m : 30 W max → 2,5 A ; reste de la carte < 0,3 A. Valeur à relever, voir *Relecture du circuit* |
 | Anti-inversion | **MOSFET canal P** (≥ 20 V, ≥ 5 A, V<sub>GS</sub> max ±20 V, ex. famille AO4407), grille à la masse par une résistance | Presque aucune perte, contrairement à une diode (~0,8 W perdus à 2 A). V<sub>GS</sub> ±20 V : à 12 V, un MOSFET limité à ±12 V serait à sa limite |
 | Surtension | **Diode TVS** SMBJ15A (15 V de tension de veille) | Pointes à la connexion du bloc |
 | Réserve de la bande | **1000 µF / 25 V**, électrolytique traversant | 16 V minimum ; 25 V pour la marge |
@@ -255,10 +255,17 @@ Vérifié :
 | # | Point | Constat | Correction proposée |
 |---|---|---|---|
 | 1 | **Sens du bornier J3** | L'entrée des fils est tournée vers l'intérieur de la carte. **Confirmé** dans la vue 3D de KiCad (2026-12-26) | Tourner J3 de 180°, ce qui inverse l'ordre des fils, et refaire ses pistes |
-| 2 | **Fusible F1 trop juste** | ~2,1 A consommés pour 2,5 A de maintien à 20 °C, valeur qui baisse avec la chaleur du tube. En 1812, seuls des modèles de 2,6 A limités à [8 V](https://www.digikey.com/en/products/detail/littelfuse-inc/1812L260THDR/2091009) ou [12 V](https://www.lcsc.com/product-detail/C519813.html) ont été trouvés | Format 2920, par exemple [3 A / 15 V](https://www.digikey.com/en/products/detail/littelfuse-inc/2920L300-15DR/1833241) ; tenue à chaud et tension à vérifier dans la fiche |
+| 2 | **Fusible F1 trop faible** | Pour une lampe de 2 m (ADR-0020) : jusqu'à ~2,8 A consommés, au-dessus des 2,5 A de maintien à 20 °C, valeur qui baisse encore avec la chaleur. En 1812, seuls des modèles de 2,6 A limités à [8 V](https://www.digikey.com/en/products/detail/littelfuse-inc/1812L260THDR/2091009) ou [12 V](https://www.lcsc.com/product-detail/C519813.html) ont été trouvés | Fusible d'au moins ~4 A de maintien à 20 °C, ≥ 16 V, dans un format plus grand ; référence à chercher, tenue à chaud à vérifier dans la fiche |
 | 3 | **Condensateurs d'entrée de l'abaisseur (C2, C3)** | À 4 ou 5 mm de U1 ; le 12 V passe par la face arrière entre eux et U1, et le via de masse le plus proche de C3 est à 3,4 mm. La [fiche de l'AP63205](https://www.diodes.com/assets/Datasheets/AP63200-AP63201-AP63203-AP63205.pdf) les demande au plus près. Risque de parasites | Les coller à U1, liaison 12 V courte sur la face avant, vias de masse juste à côté |
 | 4 | **Antenne au-dessus de la carte** | Le module est au ras du bord : la carte (sans cuivre) reste sous l'antenne. [Espressif](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c6/pcb-layout-design.html) recommande que l'antenne dépasse | Raccourcir la carte d'environ 5,5 mm à droite ; garder 15 mm libres autour de l'antenne dans le boîtier, bande comprise |
 | 5 | **Grille de Q1** | V<sub>GS</sub> limitée à ±20 V, mais D1 peut laisser passer jusqu'à 24,4 V lors d'une surtension | Diode Zener de 12 V entre grille et source ; R1 limite déjà le courant |
+
+### Conséquences des 2 m de bande
+
+Bande : 30 W au maximum, soit 2,5 A ; avec la carte, ~2,8 A (au lieu de ~2,1 A pour 1,5 m). En plus du fusible (point 2) :
+- **Prise jack J1** : choisir une référence donnée pour 5 A.
+- **MOSFET Q1** : l'AO3407A tient 3,5 A à 70 °C, mais chaufferait d'environ 0,4 W ; un modèle plus gros (famille AO4407) serait plus confortable.
+- **Pistes 12 V** : 1,5 mm suffisent (~7 °C d'échauffement à 2,8 A d'après la formule IPC-2221).
 
 ### Améliorations conseillées
 

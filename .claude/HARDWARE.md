@@ -5,15 +5,15 @@
 | Élément | Détail | Statut |
 |---|---|---|
 | Microcontrôleur | **Waveshare ESP32-C6-DEV-KIT-N8** (module ESP32-C6-WROOM-1, 8 Mo de flash), voir ci-dessous | ✅ reçu, testé (2026-11-19) |
-| Bande LED | **SEZO WS2805 RGBCCT** (AliExpress), DC12V, IP30, 3 m : 60 LEDs/m, **1 puce pour 3 LEDs** (20 pixels/m, soit **30 pixels** sur 1,5 m, coupe tous les 50 mm), **15 W/m**, ruban de 10 mm, blancs **3000 K / 6500 K** (photos de l'annonce), connecteur JST SM 4 broches | ✅ reçue, testée sur la plaque d'essai (2026-12-06) |
-| Alimentation | LED driver ultra-mince **12 V 36 W** (3 A), 230 V raccordé au bornier : 1,5 m × 15 W/m = 22,5 W au maximum, ~40 % de marge | ✅ reçue (2026-12-06) ; pour le banc d'essai : la lampe finale prendra un bloc 12 V externe avec cordon (ADR-0018) |
+| Bande LED | **SEZO WS2805 RGBCCT** (AliExpress), DC12V, IP30, **5 m** (deux lampes de 2 m, 1 m de réserve) : 60 LEDs/m, **1 puce pour 3 LEDs** (20 pixels/m, soit **40 pixels** par lampe de 2 m ; le firmware en pilote encore 30, coupe tous les 50 mm), **15 W/m**, ruban de 10 mm, blancs **3000 K / 6500 K** (photos de l'annonce), connecteur JST SM 4 broches | ✅ reçue, testée sur la plaque d'essai (2026-12-06) |
+| Alimentation | LED driver ultra-mince **12 V 36 W** (3 A), 230 V raccordé au bornier : suffisante pour 1,5 m (22,5 W au maximum, ~40 % de marge), presque sans marge pour 2 m (30 W, plus la carte) | ✅ reçue (2026-12-06) ; pour le banc d'essai : la lampe finale prendra un bloc 12 V externe avec cordon (ADR-0018) |
 | Abaisseur de tension | Module **LM2596** réglable (entrée 3 à 40 V, sortie 1,5 à 35 V), sortie **réglée à 5,0 V au multimètre avant de brancher la carte** : 12 V → 5 V pour l'ESP32 et le 74AHCT125 | ✅ acheté |
 | Adaptateur de niveau | **74AHCT125** en DIP-14, alimenté en 5 V, sur la ligne de données (brochage dans *Câblage*) | ✅ reçu, testé (2026-12-06) |
 | Résistance | ~330 Ω en série sur la ligne de données | ✅ en place |
 | Condensateur | ~1000 µF / 16 V minimum, sur l'alimentation de la bande (patte − au GND) | ❌ à acheter |
 | Condensateur | 100 nF entre VCC et GND du 74AHCT125, au plus près de la puce | ❌ à acheter |
 | Bouton | Capteur tactile **TTP223**, alimenté en **3,3 V**, sortie sur GPIO3 (ADR-0012) | ✅ testé sur la carte (2026-11-25) |
-| Boîtier | Tube acrylique diffusant | ❌ plus tard |
+| Boîtier | Tube acrylique diffusant sur un pied qui contient la carte (ADR-0020) | ❌ à dessiner |
 
 ## Carte de développement : Waveshare ESP32-C6-DEV-KIT-N8
 
@@ -44,7 +44,7 @@ Pendant le dev, la carte est alimentée **par l'USB** et la bande par le 12 V. L
 ### Pour la lampe finale
 
 - Candidate plus compacte : **Waveshare ESP32-C6-Zero** (puce C6FH4, **4 Mo** de flash). Il faudra vérifier que le firmware Matter y tient.
-- Antenne : quel que soit le boîtier (pas encore défini), éviter le métal autour de l'antenne intégrée. Le plastique et l'acrylique ne gênent pas.
+- Antenne : la carte est dans le pied (ADR-0020) ; éviter le métal, lest compris, à moins de 15 mm de l'antenne intégrée. Le plastique et l'acrylique ne gênent pas.
 - **Prise USB-C accessible à l'arrière** de la lampe (choix du propriétaire, 2026-12-07) : c'est par là qu'on lit les logs et qu'on reflashe, il n'y aura pas de page web de débogage.
 
 ## Côté maison

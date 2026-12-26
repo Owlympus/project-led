@@ -17,7 +17,7 @@ La lampe est alimentée par un **bloc 12 V externe, sur le cordon** (« alimenta
 
 ## Conséquences
 - Le circuit imprimé de la lampe (carte porteuse) n'a que de la basse tension : plus simple et sans danger à souder, tester et déboguer en USB.
-- La lampe a une **prise d'entrée 12 V** à l'arrière, à côté de la prise USB-C de débogage. Proposition, à confirmer : une prise jack **5,5 × 2,1 mm**, le standard des blocs 12 V.
-- Le bloc se choisit d'après la consommation de la bande (1,5 m × 15 W/m = 22,5 W au maximum, consommation réelle encore à mesurer) : un bloc 12 V de **3 A (36 W)** garde ~40 % de marge.
+- La lampe a une **prise d'entrée 12 V** à l'arrière, à côté de la prise USB-C de débogage. Une prise jack **5,5 × 2,1 mm**, le standard des blocs 12 V, **vissée dans le pied** et reliée à la carte par un bornier (précisé le 2026-12-26 : elle était d'abord soudée sur la carte).
+- Le bloc se choisit d'après la consommation de la bande (1,5 m × 15 W/m = 22,5 W au maximum, consommation réelle encore à mesurer) : un bloc 12 V de **3 A (36 W)** garde ~40 % de marge. **Mise à jour (2026-12-26) :** pour les lampes de 2 m (ADR-0020), un bloc de **5 A** chacune.
 - Sur la carte, côté entrée : protection contre l'inversion de polarité, fusible réarmable, et le condensateur de 1000 µF de la bande.
 - Le driver LED 12 V 36 W actuel (230 V raccordé à son bornier) reste pour le banc d'essai ; la lampe finale prendra un bloc avec cordon et prise secteur.

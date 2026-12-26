@@ -43,6 +43,8 @@ Workspace Cargo (`crates/*`, sauf `firmware`, cf. ADR-0007) :
 | `ws2805` (`crates/ws2805`) | Pilote de la bande WS2805 (RGB + blanc chaud + blanc froid) : encodage des pixels en bits SPI (bande) et en impulsions (LED de la carte), testable sur Mac (l'envoi par SPI + DMA est dans `firmware`) | `no_std`, testable sur Mac |
 | `firmware` (`crates/firmware`, **hors workspace**) | Programme du C6 : assemble bande + Wi-Fi + Matter (Embassy) | ESP32-C6 (`riscv32imac`) |
 
+Hors Cargo : `hardware/` contient l'électronique (circuit imprimé de la lampe, KiCad, ADR-0019).
+
 `led_core` et `ws2805` doivent rester réutilisables par un futur projet master/slave (cf. ADR-0005).
 
 ## Commandes

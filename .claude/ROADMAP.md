@@ -54,11 +54,30 @@
     - [x] Quatrième ambiance, **Va-et-vient** (2026-12-06) : une lumière qui balaie la barre, d'une nouvelle couleur à chaque aller-retour (endpoint 5)
   - [ ] Sur la vraie carte : les tuiles dans l'app Maison, leur renommage, les règles (une seule ambiance, couleur qui la quitte…)
 - [ ] **5. Boîtier** : tube acrylique, diffusion, dissipation thermique
+  - [x] Emplacement de la carte : dans le pied, lampe debout (ADR-0020, 2026-12-26)
+  - [x] Longueur : deux lampes de 2 m (40 pixels chacune), 1 m de bande en réserve (2026-12-26)
+  - [ ] Firmware : 40 pixels (`STRIP_PIXELS`) et `DMA_TX_BYTES` agrandi (image de 1 040 octets)
+  - [ ] Bloc 12 V 5 A par lampe, à confirmer après mesure de la consommation
+  - [ ] Essai de diffusion (papier sulfurisé à 15, 20 et 30 mm de la bande), puis choix du tube
+  - [x] Principe du pied : socle en acier et corps imprimé par un service en ligne (2026-12-26)
+  - [ ] Pied : cotes, matière, emplacement du bouton tactile ; un premier exemplaire pour essai
 - [ ] **6. Circuit imprimé** pour remplacer la plaque d'essai
   - [x] Alimentation : bloc 12 V externe sur le cordon, pas de 230 V dans la lampe (ADR-0018)
-  - [ ] Carte porteuse (petite carte C6 enfichée) ou puce directement sur la carte ? Schéma en fichier KiCad direct ou en code (atopile) ?
-  - [ ] Liste des composants et des liaisons, brochages vérifiés dans les fiches techniques
-  - [ ] Schéma, routage dans KiCad (ERC, DRC), commande
+  - [x] Architecture : module ESP32-C6 et abaisseur 12 V → 5 V directement sur la carte, schéma en fichier KiCad (ADR-0019)
+  - [x] Fiche de conception : blocs, composants proposés, liaisons (`hardware/lamp-board/README.md`)
+  - [ ] Relecture de la fiche, références exactes des composants, brochages vérifiés dans les fiches techniques
+  - [x] Installer KiCad (2026-12-07) ; ses bibliothèques officielles suffisent, celle d'Espressif ne sert qu'à voir le module en 3D
+  - [x] Premier jet du schéma (`hardware/lamp-board/lamp-board.kicad_sch`) : 0 erreur au contrôle électrique, liaisons vérifiées (2026-12-07)
+  - [x] Circuit imprimé préparé : empreintes, contour provisoire 80 × 30 mm, placement par bloc, plan de masse, classes de pistes ; parité avec le schéma vérifiée (2026-12-07)
+  - [x] Routage : toutes les pistes, DRC sans connexion manquante ni erreur de piste (2026-12-08)
+  - [x] Relecture du circuit : liaisons justes, 5 points à régler avant la commande (2026-12-26, voir la fiche)
+  - [x] Corrections de la relecture : carte version 0.2, replacée et reroutée (2026-12-26)
+  - [x] Entrée 12 V : prise jack vissée dans le pied, bornier 2 points sur la carte (version 0.3, 2026-12-26)
+  - [x] Prise jack, fusible, MOSFET et Zener validés ; quatre derniers brochages vérifiés (2026-12-26)
+  - [x] Une référence exacte proposée pour chaque pièce (2026-12-26)
+  - [x] Références validées ; tour du module conforme à la fiche d'Espressif, C9 passé à 22 µF (2026-12-26)
+  - [ ] Firmware : vérifier qu'il tient dans les 4 Mo de flash du module
+  - [ ] Taille définitive et trous de fixation selon le pied, puis commande
 
 ## Relecture du code (après les premiers essais)
 
@@ -87,7 +106,7 @@
 - Bande reçue : consommation réelle en W/m ? (annoncée : 15 W/m, alimentation de 36 W commandée)
 - Températures réelles des blancs de la bande : 3000 K / 6500 K d'après l'annonce (`STRIP_WHITE_CHANNELS`) ; à comparer à l'œil avec une ampoule connue ?
 - ~~Génération de l'Apple TV 4K (Thread possible ou non) ?~~ 3ᵉ génération 128 Go avec Ethernet (A2843, 2026-12-07) : routeur de bordure Thread, donc **Matter sur Thread possible** avec la C6, sans autre matériel. Les lampes restent en Wi-Fi pour l'instant : Thread n'aiderait pas à synchroniser les ambiances entre lampes, il faudra de toute façon un canal à nous (cf. projet master/slave).
-- Boîtier pas encore défini (tube acrylique, pièces imprimées en 3D, lest dans le pied…). Contraintes connues : pas de métal autour de l'antenne, et la **prise USB-C accessible à l'arrière** de la lampe, pour le débogage (logs avec `cargo run`, reflash).
+- Boîtier : lampe debout, carte dans le pied, deux exemplaires de 2 m (ADR-0020) ; tube et cotes du pied encore à choisir. Contraintes connues : pas de métal autour de l'antenne, et la **prise USB-C accessible à l'arrière** de la lampe, pour le débogage (logs avec `cargo run`, reflash).
 - L'app Maison envoie-t-elle les couleurs en teinte/saturation ou en XY ? (Les deux sont gérés, XY via `rs-matter`.) Accepte-t-elle la lampe sans le cluster Groups (ADR-0010) ?
 - Lampe finale : la C6-Zero (4 Mo) suffit-elle pour le firmware Matter ? (A priori oui : 2,08 Mo en `--release` le 2026-11-25.)
 - ~~Les 24 Ko de la partition NVS suffisent-ils aux données Matter ?~~ Oui (2026-11-25) : ~3 Ko de données pour 13 clés, dont les 2 *fabrics* (1155 et 1170 octets) et l'abonnement (526 octets). (ADR-0011)

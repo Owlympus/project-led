@@ -272,14 +272,17 @@ Vérifié :
 - Brochages de l'AP2112K, du 74AHCT1G125, de l'USBLC6-2SC6 et de la SS14 : semblent corrects, mais pas comparés à leurs fiches.
 - Prise jack, inductance et prise USB-C : références à choisir.
 
-**Vue 3D** (⌥ + 3 sur Mac, ou *Affichage → Visualiseur 3D*) : le module (U3), la prise USB-C (J2) et le fusible (F1) n'y apparaissent pas, car KiCad 10.0.9 ne fournit pas leurs modèles 3D. Leurs empreintes sont bien sur la carte : sans effet sur la fabrication. Modèles à ajouter pour vérifier l'encombrement dans le boîtier, une fois les références choisies.
+**Vue 3D** (⌥ + 3 sur Mac, ou *Affichage → Visualiseur 3D*) : KiCad 10.0.9 ne fournit pas les modèles 3D du module (U3), de la prise USB-C (J2) et du fusible (F1). Leurs empreintes sont bien sur la carte : sans effet sur la fabrication.
+- **Module** : relié au modèle 3D de la [bibliothèque d'Espressif](https://github.com/espressif/kicad-libraries), à installer pour le voir (gestionnaire de plugins et de contenu de KiCad). Sans elle, la carte s'ouvre normalement, module invisible.
+- **Ne pas remplacer l'empreinte** du module par celle d'Espressif : son origine est décalée de 2,7 mm, les pistes ne tomberaient plus sur les pastilles. Le décalage du modèle 3D en tient compte.
+- **Prise USB-C et fusible** : modèles à ajouter une fois les références choisies, pour vérifier l'encombrement dans le boîtier.
 
 **Ordre conseillé :** fixer le boîtier d'abord. Les points 1, 3 et 4 obligent à refaire une partie du routage, et la taille de la carte en dépend aussi.
 
 ## À faire
 
 - [ ] Relire cette fiche et le schéma (propriétaire)
-- [x] Installer KiCad (2026-12-07) ; ses bibliothèques officielles suffisent, celle d'Espressif n'est pas nécessaire
+- [x] Installer KiCad (2026-12-07) ; ses bibliothèques officielles suffisent, celle d'Espressif ne sert qu'à voir le module en 3D
 - [ ] Vérifier chaque « à vérifier » dans les fiches techniques, choisir les références exactes (disponibles chez le fabricant de cartes)
 - [x] Écrire le schéma (`lamp-board.kicad_sch`), passer le contrôle électrique (ERC) : 0 erreur (2026-12-07)
 - [x] Préparer le circuit imprimé : empreintes, contour provisoire, placement par bloc, plan de masse, classes de pistes (2026-12-07)

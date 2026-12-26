@@ -59,7 +59,7 @@
   - [x] Architecture : module ESP32-C6 et abaisseur 12 V → 5 V directement sur la carte, schéma en fichier KiCad (ADR-0019)
   - [x] Fiche de conception : blocs, composants proposés, liaisons (`hardware/lamp-board/README.md`)
   - [ ] Relecture de la fiche, références exactes des composants, brochages vérifiés dans les fiches techniques
-  - [x] Installer KiCad (2026-12-07) ; ses bibliothèques officielles suffisent, celle d'Espressif n'est pas nécessaire
+  - [x] Installer KiCad (2026-12-07) ; ses bibliothèques officielles suffisent, celle d'Espressif ne sert qu'à voir le module en 3D
   - [x] Premier jet du schéma (`hardware/lamp-board/lamp-board.kicad_sch`) : 0 erreur au contrôle électrique, liaisons vérifiées (2026-12-07)
   - [x] Circuit imprimé préparé : empreintes, contour provisoire 80 × 30 mm, placement par bloc, plan de masse, classes de pistes ; parité avec le schéma vérifiée (2026-12-07)
   - [x] Routage : toutes les pistes, DRC sans connexion manquante ni erreur de piste (2026-12-08)

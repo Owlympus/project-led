@@ -75,7 +75,8 @@
   - [x] Entrée 12 V : prise jack vissée dans le pied, bornier 2 points sur la carte (version 0.3, 2026-12-26)
   - [x] Prise jack, fusible, MOSFET et Zener validés ; quatre derniers brochages vérifiés (2026-12-26)
   - [x] Une référence exacte proposée pour chaque pièce (2026-12-26)
-  - [ ] Valider ces références, finir les vérifications (*Avant la commande* dans la fiche)
+  - [x] Références validées ; tour du module conforme à la fiche d'Espressif, C9 passé à 22 µF (2026-12-26)
+  - [ ] Firmware : vérifier qu'il tient dans les 4 Mo de flash du module
   - [ ] Taille définitive et trous de fixation selon le pied, puis commande
 
 ## Relecture du code (après les premiers essais)

@@ -2,7 +2,7 @@
 
 Circuit imprimé de la lampe ([ADR-0019](../../.claude/decisions/0019-circuit-imprime-puce-sur-la-carte.md)), alimenté par un bloc 12 V externe ([ADR-0018](../../.claude/decisions/0018-alimentation-externe-12v.md)).
 
-**Statut : version 0.3, prête à relire, pas encore à commander** (2026-12-26). Les 5 points de la relecture sont corrigés dans le schéma et le circuit. La prise jack, le fusible, le MOSFET et la Zener sont **validés** ; les autres références restent des **propositions**, et le contour dépend encore du pied (voir *Avant la commande*).
+**Statut : version 0.3, prête à relire, pas encore à commander** (2026-12-26). Les 5 points de la relecture sont corrigés dans le schéma et le circuit. Les références des composants sont **validées**, mais le contour dépend encore du pied (voir *Avant la commande*).
 
 ## Vue d'ensemble
 
@@ -62,7 +62,7 @@ Sources : [fiche technique AP63200/01/03/05](https://cdn.sparkfun.com/assets/e/3
 |---|---|---|
 | Diodes du 5 V | 2 **diodes Schottky** ~1 A (ex. famille SS14) : abaisseur → +5V_SYS et VBUS → +5V_SYS | Chute ~0,3 à 0,4 V : +5V_SYS ≈ 4,6 V, suffisant pour le régulateur 3,3 V |
 | Régulateur 3,3 V | **Régulateur linéaire 600 mA** à faible chute (ex. AP2112K-3.3) | Espressif recommande ≥ 500 mA pour la puce ; à vérifier |
-| Condensateurs | 1 µF en entrée et en sortie du régulateur (fiche technique), plus 10 µF + 100 nF près du module | |
+| Condensateurs | 1 µF en entrée et en sortie du régulateur (fiche technique), plus 22 µF + 100 nF près du module | Schéma de référence du module |
 
 ### 4. Module ESP32-C6
 
@@ -70,9 +70,9 @@ Sources : [fiche technique AP63200/01/03/05](https://cdn.sparkfun.com/assets/e/3
 |---|---|---|
 | Module | **ESP32-C6-MINI-1** (antenne intégrée, 4 Mo de flash) | ~13 × 17 mm. Variante MINI-1U pour une antenne externe, si le boîtier l'exige |
 | Antenne | Au **bord de la carte**, sans cuivre ni composant dessous ni autour (dimensions dans la fiche du module) | Pas de métal autour dans le boîtier non plus |
-| EN (reset) | 10 kΩ vers +3V3, 1 µF vers la masse, **bouton Reset** vers la masse | Valeurs des recommandations d'Espressif, à vérifier avec le schéma de référence du module |
-| GPIO9 (Boot) | **Bouton Boot** vers la masse ; résistance de tirage vers +3V3 | Broche de démarrage : à l'état haut au démarrage pour lancer le programme |
-| GPIO8 | Résistance de tirage vers +3V3 | Broche de démarrage : doit être haute pour le mode téléchargement. À vérifier dans le tableau des broches de démarrage de la fiche du module |
+| EN (reset) | 10 kΩ vers +3V3, 1 µF vers la masse, **bouton Reset** vers la masse | Valeurs recommandées dans la fiche du module (section 9) |
+| GPIO9 (Boot) | **Bouton Boot** vers la masse ; résistance de tirage de 10 kΩ vers +3V3 | Broche de démarrage : à l'état haut au démarrage pour lancer le programme |
+| GPIO8 | Résistance de tirage de 10 kΩ vers +3V3 | Broche de démarrage : doit être haute pour le mode téléchargement (fiche du module, tableau 4-3) |
 | GPIO4, 5, 15 | Laissées libres | Autres broches de démarrage |
 
 Le flash et les logs passent par l'**USB natif** de la puce (USB Serial/JTAG) : pas de puce de conversion USB-série. `espflash` sait redémarrer la puce en mode téléchargement par l'USB ; les boutons ne servent qu'en secours.
@@ -154,7 +154,7 @@ La liste des liaisons exportée par KiCad (`kicad-cli sch export netlist`) a aus
 
 ### Références
 
-**Validées par le propriétaire (2026-12-26)** : prise jack Tensility 54-00151, F1, Q1 et D4. Les autres sont des propositions.
+**Validées par le propriétaire (2026-12-26).** Seul C9 a changé depuis : 22 µF au lieu de 10, pour suivre le schéma de référence du module.
 
 Les codes `C…` sont ceux de LCSC / JLCPCB ; stock vu le 2026-12-26, à revérifier au moment de commander.
 
@@ -177,8 +177,8 @@ Les codes `C…` sont ceux de LCSC / JLCPCB ; stock vu le 2026-12-26, à revéri
 | U2 | **AP2112K-3.3TRG1**, Diodes Inc. `C51118` | SOT-23-5 | Brochage conforme à la fiche ; 600 mA au minimum |
 | C7, C8 | 1 µF 50 V, `C15849` | 0603 | |
 | U3 | **ESP32-C6-MINI-1-N4** (4 Mo), `C5736265` | `RF_Module:ESP32-C6-MINI-1` | 15 mm libres autour de l'antenne |
-| C9, C10, C11 | 10 µF 25 V `C15850`, 100 nF 50 V `C14663`, 1 µF 50 V `C15849` | 0805, 0603, 0603 | Valeurs du schéma de référence du module |
-| R2, R3, R4 | 10 kΩ (EN, GPIO9, GPIO8), `C25804` | 0603 | Tirage de GPIO8 et GPIO9 : tableau des broches de démarrage |
+| C9, C10, C11 | 22 µF 25 V `C45783`, 100 nF 50 V `C14663`, 1 µF 50 V `C15849` | 0805, 0603, 0603 | Valeurs du schéma de référence du module (C9 corrigé : c'était 10 µF) |
+| R2, R3, R4 | 10 kΩ (EN, GPIO9, GPIO8), `C25804` | 0603 | Conformes à la fiche du module |
 | SW1, SW2 | **C&K KMR221NGLFS** (`C269272`), boutons Reset et Boot | CK KMR2 | De secours : dans le pied, pas besoin d'y accéder. Version **NG** (sans broche de masse), car l'empreinte n'a pas cette pastille |
 | J2 | **HCTL HC-TYPE-C-16P-01A** (`C2894897`), prise USB-C 16 broches | HCTL HC-TYPE-C-16P-01A | Posée par le fabricant |
 | R5, R6 | 5,1 kΩ (CC1, CC2), `C23186` | 0603 | |
@@ -268,7 +268,7 @@ Ajoutés aussi : MOSFET prévu pour ce courant, 100 kΩ sur GPIO2, 22 Ω sur D+ 
 
 - **Rien n'a été essayé en vrai** : commander d'abord le minimum d'exemplaires.
 - **Contour et trous de fixation** : dépendent du pied. Si le contour change beaucoup, une partie du routage sera à reprendre.
-- **Références** : une par pièce, dans le tableau plus haut ; celles qui ne sont pas encore validées restent des propositions. Stock à revérifier.
+- **Références** : une par pièce, dans le tableau plus haut ; stock à revérifier.
 - **Soudure à la main** à prévoir pour les pièces traversantes (J1, J3, J4, C1), si le fabricant ne les pose pas.
 - **Firmware** : le module a 4 Mo de flash (8 Mo sur la carte de développement) ; table des partitions à vérifier.
 
@@ -292,8 +292,8 @@ Ajoutés aussi : MOSFET prévu pour ce courant, 100 kΩ sur GPIO2, 22 Ω sur D+ 
 - [ ] Relire cette fiche et le schéma (propriétaire)
 - [x] Installer KiCad (2026-12-07) ; ses bibliothèques officielles suffisent, celle d'Espressif ne sert qu'à voir le module en 3D
 - [x] Choisir une référence exacte et disponible pour chaque pièce (2026-12-26)
-- [ ] Valider ces dernières références (propriétaire)
-- [ ] Confirmer les tirages de EN, GPIO8 et GPIO9 avec le schéma de référence du module
+- [x] Valider ces dernières références (propriétaire, 2026-12-26)
+- [x] Confirmer les tirages de EN, GPIO8 et GPIO9 avec le schéma de référence du module ; C9 passé à 22 µF (2026-12-26)
 - [x] Écrire le schéma (`lamp-board.kicad_sch`), passer le contrôle électrique (ERC) : 0 erreur (2026-12-07)
 - [x] Préparer le circuit imprimé : empreintes, contour provisoire, placement par bloc, plan de masse, classes de pistes (2026-12-07)
 - [x] Routage, contrôle des règles de fabrication (DRC) : 0 connexion manquante, 0 erreur de piste (2026-12-08)

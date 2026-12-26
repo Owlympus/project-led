@@ -11071,7 +11071,7 @@
 				)
 			)
 		)
-		(property "Value" "10uF"
+		(property "Value" "22uF"
 			(at 0 1.68 0)
 			(layer "F.Fab")
 			(uuid "47635cc5-3542-45c4-82a3-7681f3e6f2f1")

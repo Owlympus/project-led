@@ -282,9 +282,17 @@ Bande : 30 W au maximum, soit 2,5 A ; avec la carte, ~2,8 A (au lieu de ~2,1 A p
 **Vue 3D** (⌥ + 3 sur Mac, ou *Affichage → Visualiseur 3D*) : KiCad 10.0.9 ne fournit pas les modèles 3D du module (U3), de la prise USB-C (J2) et du fusible (F1). Leurs empreintes sont bien sur la carte : sans effet sur la fabrication.
 - **Module** : relié au modèle 3D de la [bibliothèque d'Espressif](https://github.com/espressif/kicad-libraries), à installer pour le voir (gestionnaire de plugins et de contenu de KiCad). Sans elle, la carte s'ouvre normalement, module invisible.
 - **Ne pas remplacer l'empreinte** du module par celle d'Espressif : son origine est décalée de 2,7 mm, les pistes ne tomberaient plus sur les pastilles. Le décalage du modèle 3D en tient compte.
-- **Prise USB-C** : modèle de remplacement, celui de la GCT USB4105 (fourni avec KiCad). Mêmes positions de pastilles que l'empreinte HCTL, à 0,07 mm près : l'encombrement est proche, pas garanti identique.
-- **Fusible** : modèle 1210 agrandi à la taille d'un 1812, hauteur approximative.
-- Ces deux modèles ne servent qu'à l'affichage ; à remplacer quand les références seront choisies.
+- **Prise USB-C** : relié au modèle exact (HCTL, LCSC `C2894897`), à récupérer avec [easyeda2kicad](https://github.com/uPesy/easyeda2kicad.py) dans son dossier par défaut (`~/Documents/KiCad/easyeda2kicad`). Il n'est pas dans le dépôt, qui est public : droit de le republier non vérifié. Sans lui, la prise est seulement invisible en 3D.
+
+  ```bash
+  brew install easyeda2kicad
+  ```
+
+  ```bash
+  easyeda2kicad --3d --lcsc_id=C2894897
+  ```
+
+- **Fusible** : modèle provisoire, un 1210 agrandi à la taille d'un 1812, hauteur approximative ; à remplacer quand la référence sera choisie.
 
 **Ordre conseillé :** fixer le boîtier d'abord. Les points 1, 3 et 4 obligent à refaire une partie du routage, et la taille de la carte en dépend aussi.
 

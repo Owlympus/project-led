@@ -2,7 +2,7 @@
 
 Circuit imprimé de la lampe ([ADR-0019](../../.claude/decisions/0019-circuit-imprime-puce-sur-la-carte.md)), alimenté par un bloc 12 V externe ([ADR-0018](../../.claude/decisions/0018-alimentation-externe-12v.md)).
 
-**Statut : proposition, à relire.** Premier jet du schéma dans `lamp-board.kicad_sch` (section *Schéma*). Les références de composants ne sont pas encore décidées ; chaque valeur marquée « à vérifier » doit être contrôlée dans la fiche technique avant le schéma KiCad.
+**Statut : proposition, pas prête à commander** (voir *Relecture du circuit*). Premier jet du schéma dans `lamp-board.kicad_sch` (section *Schéma*). Les références de composants ne sont pas encore décidées ; chaque valeur marquée « à vérifier » doit être contrôlée dans la fiche technique avant le schéma KiCad.
 
 ## Vue d'ensemble
 
@@ -191,8 +191,8 @@ Toutes **à vérifier** (fiche technique, puis disponibilité chez le fabricant 
 
 - **Contour provisoire de 80 × 30 mm** : il dépend du boîtier (étape 5), à reprendre quand il sera défini.
 - **Bord gauche = arrière de la lampe** : prise jack (J1) et prise USB-C (J2), tournées vers l'extérieur.
-- **Bord droit** : le module, antenne au ras du bord. La zone interdite de l'antenne (dessinée dans l'empreinte) déborde de la carte, comme le veut Espressif ; rien n'est placé dedans.
-- **Bord du bas** : le bornier de la bande (J3), câbles vers l'extérieur ; à vérifier dans la vue 3D de KiCad (Alt+3) que l'entrée des fils est bien de ce côté.
+- **Bord droit** : le module, antenne au ras du bord. La zone interdite de l'antenne (dessinée dans l'empreinte) déborde de la carte et rien n'est placé dedans, mais la carte reste sous l'antenne : à corriger (relecture, point 4).
+- **Bord du bas** : le bornier de la bande (J3), câbles prévus vers l'extérieur ; il semble monté à l'envers, à vérifier dans la vue 3D de KiCad (relecture, point 1).
 - Entre les deux : protection d'entrée et 1000 µF à gauche, abaisseur au milieu, 5 V / 3,3 V puis découplage et boutons autour du module, adaptateur de niveau près du bornier.
 - **Plan de masse** (GND) sur toute la face arrière, et remplissage de masse sur la face avant autour des pistes (sauf sous l'antenne).
 
@@ -240,6 +240,40 @@ kicad-cli pcb drc --schematic-parity lamp-board.kicad_pcb
 - Ni piste ni cuivre dans la zone de l'antenne.
 - Après le routage : remplir les zones (touche B), relancer le DRC.
 
+## Relecture du circuit (2026-12-26)
+
+**Verdict : liaisons justes, mais carte pas prête à commander.** Relecture faite par Claude à partir des fichiers KiCad et des fiches techniques. Rien n'est encore modifié dans le schéma ni dans le circuit ; les corrections ci-dessous sont des **propositions**.
+
+Vérifié :
+- schéma et circuit comparés pastille par pastille : 171 pastilles, 0 écart ;
+- brochages de l'AP63205 et de l'ESP32-C6-MINI-1 conformes à leurs fiches ; valeurs autour de l'AP63205 (4,7 µH, 10 µF, 2 × 22 µF, 100 nF) et de EN (10 kΩ, 1 µF) aussi ;
+- GPIO2 (bande) et GPIO3 (bouton) conformes au firmware.
+
+### À régler avant la commande
+
+| # | Point | Constat | Correction proposée |
+|---|---|---|---|
+| 1 | **Sens du bornier J3** | D'après le dessin de l'empreinte, l'entrée des fils semble tournée vers l'intérieur de la carte. **À confirmer** dans la vue 3D de KiCad (Alt+3) | Si confirmé : tourner J3 de 180°, ce qui inverse l'ordre des fils, et refaire ses pistes |
+| 2 | **Fusible F1 trop juste** | ~2,1 A consommés pour 2,5 A de maintien à 20 °C, valeur qui baisse avec la chaleur du tube. En 1812, seuls des modèles de 2,6 A limités à [8 V](https://www.digikey.com/en/products/detail/littelfuse-inc/1812L260THDR/2091009) ou [12 V](https://www.lcsc.com/product-detail/C519813.html) ont été trouvés | Format 2920, par exemple [3 A / 15 V](https://www.digikey.com/en/products/detail/littelfuse-inc/2920L300-15DR/1833241) ; tenue à chaud et tension à vérifier dans la fiche |
+| 3 | **Condensateurs d'entrée de l'abaisseur (C2, C3)** | À 4 ou 5 mm de U1 ; le 12 V passe par la face arrière entre eux et U1, et le via de masse le plus proche de C3 est à 3,4 mm. La [fiche de l'AP63205](https://www.diodes.com/assets/Datasheets/AP63200-AP63201-AP63203-AP63205.pdf) les demande au plus près. Risque de parasites | Les coller à U1, liaison 12 V courte sur la face avant, vias de masse juste à côté |
+| 4 | **Antenne au-dessus de la carte** | Le module est au ras du bord : la carte (sans cuivre) reste sous l'antenne. [Espressif](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c6/pcb-layout-design.html) recommande que l'antenne dépasse | Raccourcir la carte d'environ 5,5 mm à droite ; garder 15 mm libres autour de l'antenne dans le boîtier, bande comprise |
+| 5 | **Grille de Q1** | V<sub>GS</sub> limitée à ±20 V, mais D1 peut laisser passer jusqu'à 24,4 V lors d'une surtension | Diode Zener de 12 V entre grille et source ; R1 limite déjà le courant |
+
+### Améliorations conseillées
+
+- **GPIO2** : 100 kΩ vers la masse, pour que la ligne de la bande ne flotte pas au démarrage.
+- **Module (U3)** : vias de masse sous son plot central (aucun aujourd'hui) ; pas obligatoire, mais utile pour la chaleur.
+- **USB** : emplacements de 22 à 33 Ω en série sur D+ et D−, prévus par Espressif.
+- **C9 et C10** plus près de la broche 3V3 du module (~5 et ~7 mm aujourd'hui), le 100 nF en premier.
+
+### Pas vérifié
+
+- **ERC et DRC non relancés** (KiCad introuvable sur le Mac au moment de la relecture) : les résultats de cette fiche datent du 2026-12-07 et du 2026-12-08. Seul l'isolement entre pistes et vias a été recalculé : aucun sous 0,2 mm.
+- Brochages de l'AP2112K, du 74AHCT1G125, de l'USBLC6-2SC6 et de la SS14 : semblent corrects, mais pas comparés à leurs fiches.
+- Prise jack, inductance et prise USB-C : références à choisir.
+
+**Ordre conseillé :** fixer le boîtier d'abord. Les points 1, 3 et 4 obligent à refaire une partie du routage, et la taille de la carte en dépend aussi.
+
 ## À faire
 
 - [ ] Relire cette fiche et le schéma (propriétaire)
@@ -248,6 +282,8 @@ kicad-cli pcb drc --schematic-parity lamp-board.kicad_pcb
 - [x] Écrire le schéma (`lamp-board.kicad_sch`), passer le contrôle électrique (ERC) : 0 erreur (2026-12-07)
 - [x] Préparer le circuit imprimé : empreintes, contour provisoire, placement par bloc, plan de masse, classes de pistes (2026-12-07)
 - [x] Routage, contrôle des règles de fabrication (DRC) : 0 connexion manquante, 0 erreur de piste (2026-12-08)
-- [ ] Relire le routage (abaisseur, pistes sous le module) ; ranger la sérigraphie
+- [x] Relire le circuit : liaisons, fiches techniques, routage (2026-12-26)
+- [ ] Régler les 5 points de la relecture, trancher les améliorations conseillées, puis relancer ERC et DRC
+- [ ] Ranger la sérigraphie
 - [ ] Taille de la carte selon le boîtier (le routage sera alors à reprendre)
 - [ ] Firmware : vérifier la table des partitions avec 4 Mo de flash

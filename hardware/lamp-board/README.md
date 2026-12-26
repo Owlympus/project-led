@@ -2,7 +2,7 @@
 
 Circuit imprimé de la lampe ([ADR-0019](../../.claude/decisions/0019-circuit-imprime-puce-sur-la-carte.md)), alimenté par un bloc 12 V externe ([ADR-0018](../../.claude/decisions/0018-alimentation-externe-12v.md)).
 
-**Statut : version 0.3, prête à relire, pas encore à commander** (2026-12-26). Les 5 points de la relecture sont corrigés dans le schéma et le circuit. Les références de composants restent des **propositions**, et le contour dépend encore du pied (voir *Avant la commande*).
+**Statut : version 0.3, prête à relire, pas encore à commander** (2026-12-26). Les 5 points de la relecture sont corrigés dans le schéma et le circuit. La prise jack, le fusible, le MOSFET et la Zener sont **validés** ; les autres références restent des **propositions**, et le contour dépend encore du pied (voir *Avant la commande*).
 
 ## Vue d'ensemble
 
@@ -152,7 +152,9 @@ kicad-cli sch erc --severity-all lamp-board.kicad_sch
 
 La liste des liaisons exportée par KiCad (`kicad-cli sch export netlist`) a aussi été relue après les modifications : 24 signaux, conformes à la section *Liaisons* ci-dessus.
 
-### Références proposées
+### Références
+
+**Validées par le propriétaire (2026-12-26)** : prise jack Tensility 54-00151, F1, Q1 et D4. Les autres sont des propositions.
 
 Les codes `C…` sont ceux de LCSC / JLCPCB ; stock vu le 2026-12-26, à revérifier au moment de commander.
 
@@ -171,8 +173,8 @@ Les codes `C…` sont ceux de LCSC / JLCPCB ; stock vu le 2026-12-26, à revéri
 | L1 | 4,7 µH, 3 A | 5 × 5 mm (FNR5040S) | Courant de saturation, résistance |
 | C2 / C3 / C4 | 10 µF 25 V / 100 nF 50 V / 100 nF | 1206 / 0603 / 0603 | |
 | C5, C6 | 22 µF 16 V | 1206 | |
-| D2, D3 | **SS14** (Schottky 1 A, 40 V) | SMA | |
-| U2 | **AP2112K-3.3** | SOT-23-5 | Courant en pointe du module |
+| D2, D3 | **SS14** (Schottky 1 A, 40 V), MDD `C2480` | SMA | Polarité conforme à la fiche |
+| U2 | **AP2112K-3.3TRG1**, Diodes Inc. `C51118` | SOT-23-5 | Brochage conforme à la fiche ; 600 mA au minimum |
 | C7, C8 | 1 µF | 0603 | |
 | U3 | **ESP32-C6-MINI-1** (4 Mo) | `RF_Module:ESP32-C6-MINI-1` | Zone sans cuivre de l'antenne |
 | C9, C10, C11 | 10 µF, 100 nF, 1 µF | 0805, 0603, 0603 | Valeurs du schéma de référence du module |
@@ -180,8 +182,8 @@ Les codes `C…` sont ceux de LCSC / JLCPCB ; stock vu le 2026-12-26, à revéri
 | SW1, SW2 | Boutons Reset, Boot | CK KMR2 | Accessibilité dans le boîtier |
 | J2 | Prise USB-C 16 broches | HCTL HC-TYPE-C-16P-01A | Disponible et posée par le fabricant |
 | R5, R6 | 5,1 kΩ (CC1, CC2) | 0603 | |
-| U4 | **USBLC6-2SC6** | SOT-23-6 | |
-| U5 | **74AHCT1G125** | SOT-23-5 | |
+| U4 | **USBLC6-2SC6**, STMicroelectronics `C7519` | SOT-23-6 | Brochage conforme à la fiche |
+| U5 | **SN74AHCT1G125DBVR**, Texas Instruments `C7484` | SOT-23-5 | Brochage conforme à la fiche |
 | C12 | 100 nF | 0603 | |
 | R7 | 330 Ω | 0603 | |
 | R8 | 100 kΩ (GPIO2 vers la masse) | 0603 | |
@@ -260,11 +262,12 @@ La première version du circuit avait 5 défauts, tous corrigés dans la version
 
 Ajoutés aussi : MOSFET prévu pour ce courant, 100 kΩ sur GPIO2, 22 Ω sur D+ et D−, vias de masse sous le module, C9 et C10 rapprochés.
 
+**Brochages** de l'AP2112K, du 74AHCT1G125, de l'USBLC6-2SC6 et de la SS14 comparés à leurs fiches (2026-12-26) : tous conformes. Des copies circulent sous les mêmes noms : commander avec les codes indiqués plus haut.
+
 ### Avant la commande
 
 - **Rien n'a été essayé en vrai** : commander d'abord le minimum d'exemplaires.
 - **Contour et trous de fixation** : dépendent du pied. Si le contour change beaucoup, une partie du routage sera à reprendre.
-- **Brochages** de l'AP2112K, du 74AHCT1G125, de l'USBLC6-2SC6 et de la SS14 : semblent corrects, mais pas encore comparés à leurs fiches.
 - **Références exactes** de C1, L1, J1, J3, J4, des boutons et des condensateurs : à choisir. L1 : courant de saturation bien au-dessus de 2 A. C1 : diamètre 10 mm, hauteur selon le pied.
 - **Firmware** : le module a 4 Mo de flash (8 Mo sur la carte de développement) ; table des partitions à vérifier.
 
@@ -294,6 +297,7 @@ Ajoutés aussi : MOSFET prévu pour ce courant, 100 kΩ sur GPIO2, 22 Ω sur D+ 
 - [x] Relire le circuit : liaisons, fiches techniques, routage (2026-12-26)
 - [x] Régler les 5 points de la relecture et ajouter les améliorations conseillées ; ERC et DRC relancés (2026-12-26)
 - [x] Ranger la sérigraphie (2026-12-26)
-- [ ] Valider les références proposées (propriétaire)
+- [x] Valider la prise jack, le fusible, le MOSFET et la Zener (propriétaire, 2026-12-26)
+- [x] Comparer les quatre derniers brochages à leurs fiches (2026-12-26)
 - [ ] Taille de la carte selon le boîtier (le routage sera alors à reprendre)
 - [ ] Firmware : vérifier la table des partitions avec 4 Mo de flash

@@ -2,7 +2,7 @@
 //!
 //! Every step is an *iterator*: values are produced one at a time, when the
 //! sender asks for them. Nothing is stored in a big buffer, which matters on a
-//! chip with little memory (30 pixels × 40 bits = 1200 pulses).
+//! chip with little memory (40 pixels × 40 bits = 1600 pulses).
 //!
 //! Typical use, for a whole strip:
 //! ```

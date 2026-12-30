@@ -1,7 +1,7 @@
 //! The WS2805 strip, driven by the SPI peripheral and its DMA (ADR-0017).
 //!
 //! Each WS2805 bit becomes 4 SPI bits (see `ws2805::spi`), and a whole frame
-//! (840 bytes for 30 pixels, resets included) is prepared in one buffer. The
+//! (1,040 bytes for 40 pixels, resets included) is prepared in one buffer. The
 //! DMA then sends it by itself: the CPU is free during the ~2.6 ms of the
 //! transfer, and nothing can cut the signal halfway.
 //!

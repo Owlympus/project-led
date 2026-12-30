@@ -23,6 +23,6 @@ Choix du propriétaire : **tout sur la carte**.
 ## Conséquences
 - Plus compact, plus propre, et une seule carte à fabriquer par lampe.
 - Plus délicat : la prise USB-C et les petits boîtiers ne se soudent pas au fer, d'où l'assemblage par le fabricant ; règles d'antenne (zone sans cuivre au bord de la carte) ; le premier essai a plus de chances de demander une deuxième version de la carte.
-- Le firmware garde les mêmes broches (bande sur GPIO2, bouton sur GPIO3). Le module a **4 Mo** de flash au lieu de 8 : la table des partitions est à vérifier (firmware de 2,08 Mo en `--release`).
+- Le firmware garde les mêmes broches (bande sur GPIO2, bouton sur GPIO3). Le module a **4 Mo** de flash au lieu de 8 : la table des partitions est à vérifier (firmware de 2,08 Mo en `--release`). **Mise à jour (2026-12-26) :** vérifié, le programme occupe 50 % de la place disponible avec la table par défaut d'`espflash`. En revanche, deux copies du programme (nécessaires à une mise à jour sans fil, non prévue) ne tiendraient pas : il manque ~48 Ko. Il faudrait alors réduire le firmware ou prendre la variante 8 Mo du module (ESP32-C6-MINI-1-H8).
 - Il faut installer KiCad et la bibliothèque d'Espressif (symboles et empreintes des modules ESP32).
 - Prochaines étapes : relire la fiche de conception, puis le schéma KiCad, le routage, ERC / DRC, la commande.

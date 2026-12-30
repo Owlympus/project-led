@@ -6,7 +6,7 @@
 //! works on colors *before* gamma correction.
 //!
 //! A slice is a view on part of an array, whatever its size: the same code
-//! works for 30 pixels on the lamp and 5 in the tests. (Close to passing a
+//! works for 40 pixels on the lamp and 5 in the tests. (Close to passing a
 //! PHP array by reference, but the size is fixed: an effect can change the
 //! pixels, not add any.)
 
@@ -198,7 +198,7 @@ pub fn frame_preview(frame: &[Rgbcct]) -> Rgbcct {
     if frame.is_empty() {
         return Rgbcct::OFF;
     }
-    // Sum each channel over the frame (u32: 30 × 255 doesn't fit in a u8).
+    // Sum each channel over the frame (u32: 40 × 255 doesn't fit in a u8).
     let mut sums = [0u32; 5];
     let mut peak = 0u8;
     for pixel in frame {

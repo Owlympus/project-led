@@ -75,9 +75,10 @@ const RMT_FREQUENCY_MHZ: u32 = 80;
 /// strip shows.
 const BOARD_LED_BRIGHTNESS: u8 = 80;
 
-/// 1.5 m at 60 LEDs/m, with one WS2805 chip per 3 LEDs: 20 pixels/m, so one
-/// pixel every 5 cm. (1 chip per LED would give 90, but our strip doesn't.)
-const STRIP_PIXELS: usize = 30;
+/// 2 m at 60 LEDs/m (ADR-0020), with one WS2805 chip per 3 LEDs: 20 pixels/m,
+/// so one pixel every 5 cm. (1 chip per LED would give 120, but our strip
+/// doesn't.)
+const STRIP_PIXELS: usize = 40;
 /// The order of each pixel's bytes, checked on the real strip with the
 /// channel test (see `HARDWARE.md`): green comes before red, unlike the
 /// WS2805 datasheet (2026-12-06).
@@ -107,13 +108,13 @@ const FADE_TIMES: FadeTimes = FadeTimes {
 /// Time between two frames while smoothing (50 frames per second).
 const FRAME_MS: u64 = 20;
 
-/// What the strip shows (≈340 bytes): in a `static`, like the buffer below,
+/// What the strip shows (≈440 bytes): in a `static`, like the buffer below,
 /// rather than in the task. `ConstStaticCell` hands out the one and only
 /// `&'static mut` to it.
 static SCENE: ConstStaticCell<Scene<STRIP_PIXELS>> =
     ConstStaticCell::new(Scene::new(STRIP_WHITE_CHANNELS, FADE_TIMES));
 
-/// Where each strip frame is encoded as SPI bytes (840 bytes for 30 pixels,
+/// Where each strip frame is encoded as SPI bytes (1,040 bytes for 40 pixels,
 /// see `ws2805::spi`). A `static` lives in RAM for the whole program instead
 /// of the small task stack; `ConstStaticCell` hands out the one and only
 /// `&'static mut` to it.
@@ -121,8 +122,9 @@ static STRIP_BUFFER: ConstStaticCell<[u8; spi::buffer_len(STRIP_PIXELS)]> =
     ConstStaticCell::new([0; spi::buffer_len(STRIP_PIXELS)]);
 /// The DMA's own working buffers: the transmit one must hold a whole frame,
 /// so it is never sent in two pieces (a gap in the middle would end the
-/// frame early). Nothing is ever received from the strip.
-const DMA_TX_BYTES: usize = 1024;
+/// frame early). Computed from the number of pixels, so it always follows it.
+/// Nothing is ever received from the strip.
+const DMA_TX_BYTES: usize = spi::buffer_len(STRIP_PIXELS);
 const DMA_RX_BYTES: usize = 4;
 
 #[allow(
@@ -222,7 +224,7 @@ async fn strip_task(mut strip: Strip<'static>, mut led: BoardLed<'static>) {
     // The picture and its fades are computed by `led_core` (testable on the
     // computer); this task only feeds it and sends its frames.
     let scene = SCENE.take();
-    // One frame: 30 pixels × 5 bytes, small enough for the task's stack.
+    // One frame: 40 pixels × 5 bytes, small enough for the task's stack.
     let mut frame = [Rgbcct::OFF; STRIP_PIXELS];
     loop {
         // Draw and send first: when nothing moves any more, this is the last

@@ -1,0 +1,12 @@
+# How the 8 MB flash is split (ADR-0021): two slots for the program, so that
+# an update is received in one while the lamp runs from the other.
+#
+# - nvs: Matter's data (pairing, last state). Same place as in espflash's
+#   default table: the lamp stays paired when moving to this one.
+# - otadata: which slot to start.
+#
+# Name,  Type, SubType, Offset,   Size
+nvs,     data, nvs,     0x9000,   0x6000
+otadata, data, ota,     0xf000,   0x2000
+ota_0,   app,  ota_0,   0x20000,  0x3f0000
+ota_1,   app,  ota_1,   0x410000, 0x3f0000

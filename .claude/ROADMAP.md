@@ -54,6 +54,12 @@
     - [x] Quatrième ambiance, **Va-et-vient** (2026-12-06) : une lumière qui balaie la barre, d'une nouvelle couleur à chaque aller-retour (endpoint 5)
     - [x] Cinquième ambiance, **Test des pixels** (2026-12-30) : un pixel à la fois passe par toutes les couleurs et les deux blancs (endpoint 6) ; vue sur la bande, les 3 LED d'une section s'allument ensemble
   - [ ] Sur la vraie carte : les tuiles dans l'app Maison, leur renommage, les règles (une seule ambiance, couleur qui la quitte…)
+- [ ] **Mises à jour par Wi-Fi** (ADR-0021)
+  - [x] Étape 1 : deux emplacements pour le programme (`partitions.csv`), emplacement affiché au démarrage (2026-12-30)
+  - [ ] Sur la vraie carte : `Running from ota_0` dans les logs, et la lampe toujours appairée
+  - [ ] Étape 2 : protocole d'envoi et signature, testés sur le Mac
+  - [ ] Étape 3 : réception dans la lampe et commande d'envoi sur le Mac
+  - [ ] Étape 4 : retour à la version précédente si la nouvelle ne démarre pas
 - [ ] **5. Boîtier** : tube acrylique, diffusion, dissipation thermique
   - [x] Emplacement de la carte : dans le pied, lampe debout (ADR-0020, 2026-12-26)
   - [x] Longueur : deux lampes de 2 m (40 pixels chacune), 1 m de bande en réserve (2026-12-26)
@@ -112,7 +118,7 @@
 - Boîtier : lampe debout, carte dans le pied, deux exemplaires de 2 m (ADR-0020) ; tube et cotes du pied encore à choisir. Contraintes connues : pas de métal autour de l'antenne, et la **prise USB-C accessible à l'arrière** de la lampe, pour le débogage (logs avec `cargo run`, reflash).
 - L'app Maison envoie-t-elle les couleurs en teinte/saturation ou en XY ? (Les deux sont gérés, XY via `rs-matter`.) Accepte-t-elle la lampe sans le cluster Groups (ADR-0010) ?
 - ~~4 Mo de flash suffisent-ils pour le firmware Matter ?~~ Oui (2026-12-26) : 2,08 Mo en `--release`, 50 % de la place.
-- Mise à jour sans fil un jour ? Elle demande deux copies du programme, et il manque ~48 Ko pour cela dans 4 Mo. Si oui, prendre le module en 8 Mo (ESP32-C6-MINI-1-H8), à décider avant de commander la carte.
+- Module de la carte finale : passer en 8 Mo (ESP32-C6-MINI-1-H8) pour les mises à jour par Wi-Fi (ADR-0021) ? Prix, stock et pose à vérifier, à décider avant de commander.
 - ~~Les 24 Ko de la partition NVS suffisent-ils aux données Matter ?~~ Oui (2026-11-25) : ~3 Ko de données pour 13 clés, dont les 2 *fabrics* (1155 et 1170 octets) et l'abonnement (526 octets). (ADR-0011)
 
 ## Idées pour plus tard

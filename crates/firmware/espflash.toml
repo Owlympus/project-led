@@ -1,0 +1,4 @@
+# Settings of `espflash`, read when `cargo run` flashes the board.
+
+[idf_format_args]
+partition_table = "partitions.csv"

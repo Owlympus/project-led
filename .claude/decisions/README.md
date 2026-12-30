@@ -25,5 +25,6 @@ On ne réécrit pas un ADR accepté : si on change d'avis, on en crée un nouvea
 | [0018](0018-alimentation-externe-12v.md) | Alimentation par un bloc 12 V externe, pas de 230 V dans la lampe | Accepté | 2026-12-07 |
 | [0019](0019-circuit-imprime-puce-sur-la-carte.md) | Circuit imprimé : module ESP32-C6 et abaisseur directement sur la carte, schéma KiCad | Accepté | 2026-12-07 |
 | [0020](0020-carte-dans-le-pied.md) | Lampe debout de 2 m, avec la carte dans le pied | Accepté | 2026-12-26 |
+| [0021](0021-mises-a-jour-par-wifi.md) | Mises à jour par Wi-Fi, envoyées depuis le Mac | Accepté (module 8 Mo à confirmer) | 2026-12-30 |
 
 Modèle : [TEMPLATE.md](TEMPLATE.md)

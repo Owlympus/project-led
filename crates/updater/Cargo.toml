@@ -1,0 +1,10 @@
+[package]
+name = "updater"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+ota = { path = "../ota" }
+# Real randomness from the operating system, to create the key.
+getrandom = "0.4"

@@ -3,7 +3,7 @@
 use p256::ecdsa::VerifyingKey;
 use sha2::{Digest, Sha256};
 
-use crate::message::{BLOCK_SIZE, Message, Refusal};
+use crate::message::{BLOCK_SIZE, LampInfo, Message, Refusal};
 use crate::offer::{Offer, SignedOffer};
 
 /// Where the lamp writes the program it receives: the slot it is not running
@@ -19,6 +19,10 @@ pub trait Slot {
     /// [`BLOCK_SIZE`] bytes but for the last one. An update that starts over
     /// writes from offset 0 again: erasing the flash first is up to the slot.
     fn write(&mut self, offset: u32, data: &[u8]) -> Result<(), Self::Error>;
+
+    /// Called once the whole program is there and checked: from now on, the
+    /// lamp must start on it.
+    fn activate(&mut self) -> Result<(), Self::Error>;
 }
 
 /// The update under way.
@@ -38,17 +42,17 @@ pub struct Receiver<S> {
     /// The owner's public key: it checks signatures but cannot make any, so
     /// it doesn't matter who reads it in the lamp.
     owner: VerifyingKey,
-    /// The version the lamp runs.
-    running: u32,
+    /// This lamp, and the version it runs.
+    lamp: LampInfo,
     transfer: Option<Transfer>,
 }
 
 impl<S: Slot> Receiver<S> {
-    pub fn new(slot: S, owner: VerifyingKey, running: u32) -> Self {
+    pub fn new(slot: S, owner: VerifyingKey, lamp: LampInfo) -> Self {
         Self {
             slot,
             owner,
-            running,
+            lamp,
             transfer: None,
         }
     }
@@ -63,6 +67,7 @@ impl<S: Slot> Receiver<S> {
     /// that are not for us get none.
     pub fn receive(&mut self, packet: &[u8]) -> Option<Message<'static>> {
         match Message::decode(packet)? {
+            Message::Hello => Some(Message::Lamp(self.lamp)),
             Message::Offer(signed) => Some(self.offer(signed)),
             Message::Block {
                 session,
@@ -70,7 +75,10 @@ impl<S: Slot> Receiver<S> {
                 data,
             } => self.block(session, index, data),
             // The lamp's own answers: not for the lamp.
-            Message::Ack { .. } | Message::Done { .. } | Message::Refused { .. } => None,
+            Message::Lamp(_)
+            | Message::Ack { .. }
+            | Message::Done { .. }
+            | Message::Refused { .. } => None,
         }
     }
 
@@ -89,7 +97,7 @@ impl<S: Slot> Receiver<S> {
         if signed.offer.size == 0 || signed.offer.size > self.slot.capacity() {
             return refuse(Refusal::BadSize);
         }
-        if signed.offer.version <= self.running {
+        if signed.offer.version <= self.lamp.version {
             return refuse(Refusal::NotNewer);
         }
         if !signed.is_signed_by(&self.owner) {
@@ -137,6 +145,10 @@ impl<S: Slot> Receiver<S> {
             if sha256 != transfer.offer.sha256 {
                 self.transfer = None;
                 return refuse(Refusal::BadDigest);
+            }
+            if self.slot.activate().is_err() {
+                self.transfer = None;
+                return refuse(Refusal::Storage);
             }
             transfer.done = true;
         }

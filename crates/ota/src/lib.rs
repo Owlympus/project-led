@@ -25,6 +25,9 @@
 //!    | <--------------------------------- Done|
 //! ```
 //!
+//! Before that, the computer can send a `Hello` to the whole network: each
+//! lamp answers with its identity and its version.
+//!
 //! One block at a time: simple, and any message can be lost. Without an
 //! answer the computer sends the same message again, and the lamp answers
 //! again without writing twice.
@@ -43,13 +46,17 @@
 
 pub mod message;
 mod offer;
+mod public_key;
 mod receiver;
 mod sender;
+mod version;
 
-pub use message::{BLOCK_SIZE, MAX_DATAGRAM, Refusal};
+pub use message::{BLOCK_SIZE, LampInfo, MAX_DATAGRAM, PORT, Refusal};
 pub use offer::{Offer, SignedOffer};
+pub use public_key::{PublicKeyText, parse_public_key};
 pub use receiver::{Receiver, Slot};
 pub use sender::{Progress, Sender};
+pub use version::Version;
 
 // The key types, so that users of this crate need not depend on `p256`.
 pub use p256::ecdsa::{SigningKey, VerifyingKey};

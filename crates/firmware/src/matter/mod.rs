@@ -26,7 +26,8 @@
 //!   ADR-0015), sent through [`STATUS_CHANGED`];
 //! - [`store`]: everything Matter must remember (pairing, Wi-Fi, the lamp's
 //!   last state) in the flash's **NVS partition** (step 4c, ADR-0011).
-//!   Holding the touch button at power-up erases it (step 4d, ADR-0012).
+//!   Holding the touch button at power-up erases it (step 4d, ADR-0012);
+//! - [`wifi`]: the radio, shared with the updates over Wi-Fi (ADR-0021).
 //!
 //! Limit: test certificates, so the Home app warns that the lamp is not
 //! certified.
@@ -42,6 +43,7 @@ mod node;
 mod on_off;
 mod status;
 mod store;
+mod wifi;
 
 use core::pin::pin;
 
@@ -68,8 +70,6 @@ use rs_matter_embassy::matter::utils::init::InitMaybeUninit;
 use rs_matter_embassy::rand::reseeding_csprng;
 use rs_matter_embassy::stack::MatterStack;
 use rs_matter_embassy::stack::wireless::BTP_BUMP_SIZE;
-use rs_matter_embassy::wireless::esp::EspWifiRadio;
-use rs_matter_embassy::wireless::{EmbassyWifi, EmbassyWifiNetwork};
 use static_cell::StaticCell;
 
 // What the rest of the firmware uses: `pub use` re-exports it from here, so
@@ -83,6 +83,10 @@ use level::DimmableLight;
 use node::{AMBIANCE_ENDPOINT_IDS, LIGHT_ENDPOINT_ID, NODE, on_ambiance, on_light};
 use on_off::OnOffLight;
 use status::{WifiWatcher, watch_status};
+use wifi::{LampNetwork, LampWifi};
+
+use crate::flash::Flash;
+use crate::update::Updates;
 
 /// Memory for the stack's internal futures, on top of the stack itself.
 /// The three lighting clusters run their transitions as futures, hence more
@@ -107,7 +111,7 @@ const SCENES_CAPACITY: usize = 16;
 
 /// The whole Matter stack (~35 to 50 KB): too big for a task's stack, so it
 /// lives in a `static`, initialized at run time by [`run`].
-static STACK: StaticCell<MatterStack<BUMP_SIZE, EmbassyWifiNetwork>> = StaticCell::new();
+static STACK: StaticCell<MatterStack<BUMP_SIZE, LampNetwork>> = StaticCell::new();
 
 /// Starts Matter and runs it forever. Call it last in `main`: it never
 /// returns (unless the stack fails, which is a bug: we panic then).
@@ -197,7 +201,7 @@ pub async fn run(
     let handler = EmptyHandler
         .chain(
             |endpoint, _| endpoint == ROOT_ENDPOINT_ID,
-            Async(MatterStack::<0, EmbassyWifiNetwork>::root_handler(
+            Async(MatterStack::<0, LampNetwork>::root_handler(
                 stack.matter(),
                 &(),
                 &mut weak_rand,
@@ -249,9 +253,10 @@ pub async fn run(
             Async(on_off_handler::HandlerAdaptor(pixel_check)),
         );
 
+    let flash = Flash::new(flash);
     // Matter's saved data lives in the flash's NVS partition. `startup`
     // reads it back: the pairing, then each cluster's last value.
-    let mut store = store::flash_store(flash, forget_pairing);
+    let mut store = store::flash_store(flash.nvs(), forget_pairing);
     stack
         .startup(&crypto, &mut store)
         .await
@@ -260,11 +265,12 @@ pub async fn run(
 
     info!("Matter: starting (scan the QR code below with the Home app)");
     let matter = pin!(stack.run_wifi(
-        EmbassyWifi::new(
-            EspWifiRadio::new(wifi, bt),
+        LampWifi::new(
+            wifi,
+            bt,
             weak_rand,
-            true, // random Bluetooth address
-            stack,
+            stack.context().ble_context(),
+            Updates::new(&flash),
         ),
         &crypto,
         (NODE, handler),

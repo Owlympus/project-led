@@ -10,6 +10,7 @@
 //!   held at power-up, it makes the lamp forget its pairing;
 //! - the **dev board's RGB LED** mirrors the strip, summed up in one color
 //!   (driven by [`strip_task`] too): handy to test without a strip;
+//! - **updates** over Wi-Fi ([`update`]), next to Matter;
 //! - a **heartbeat** message every 2 seconds.
 //!
 //! For the LEDs the chain is always the same: `led_core` computes the colors,
@@ -34,9 +35,11 @@ mod board_led;
 mod button;
 #[cfg(feature = "channel-test")]
 mod channel_test;
+mod flash;
 mod matter;
 mod pulse_code;
 mod strip;
+mod update;
 
 use board_led::BoardLed;
 use embassy_executor::Spawner;

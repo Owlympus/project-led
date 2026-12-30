@@ -3,7 +3,8 @@ edition      = "2024"
 license      = "MIT OR Apache-2.0"
 name         = "firmware"
 rust-version = "1.95"
-version      = "0.1.0"
+# Raise it before sending an update over Wi-Fi: the lamp only takes a newer one.
+version      = "0.2.1"
 
 [[bin]]
 name = "firmware"
@@ -78,8 +79,10 @@ embassy-futures = "0.1.2"
 # turns the blocking flash into the async one the Matter store expects.
 esp-storage          = { version = "0.10.0", features = ["esp32c6", "embedded-storage"] }
 embassy-embedded-hal = "0.6.0"
+embedded-storage     = "0.3.1"
 
 led_core = { path = "../core" }
+ota      = { path = "../ota" }
 ws2805   = { path = "../ws2805" }
 
 static_cell      = "2.1.1"

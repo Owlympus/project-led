@@ -5,13 +5,14 @@ use std::collections::VecDeque;
 
 use ota::message::Message;
 use ota::{
-    BLOCK_SIZE, MAX_DATAGRAM, Offer, Progress, Receiver, Refusal, Sender, SignedOffer, SigningKey,
-    Slot,
+    BLOCK_SIZE, LampInfo, MAX_DATAGRAM, Offer, Progress, Receiver, Refusal, Sender, SignedOffer,
+    SigningKey, Slot,
 };
 
 /// The version the lamp runs in these tests, and the one it is sent.
 const RUNNING: u32 = 41;
 const NEWER: u32 = 42;
+const LAMP_ID: [u8; 6] = [1, 2, 3, 4, 5, 6];
 
 /// A slot in plain memory instead of the flash.
 struct Memory {
@@ -19,6 +20,9 @@ struct Memory {
     capacity: u32,
     /// Fails from this offset on, like a worn-out flash.
     broken_from: u32,
+    /// Whether the lamp will start on it.
+    active: bool,
+    can_activate: bool,
 }
 
 impl Slot for &mut Memory {
@@ -38,6 +42,12 @@ impl Slot for &mut Memory {
         self.bytes.extend_from_slice(data);
         Ok(())
     }
+
+    fn activate(&mut self) -> Result<(), ()> {
+        assert!(!self.active, "only once");
+        self.active = self.can_activate;
+        if self.active { Ok(()) } else { Err(()) }
+    }
 }
 
 fn memory() -> Memory {
@@ -45,6 +55,8 @@ fn memory() -> Memory {
         bytes: Vec::new(),
         capacity: 100_000,
         broken_from: u32::MAX,
+        active: false,
+        can_activate: true,
     }
 }
 
@@ -63,7 +75,11 @@ fn signed(version: u32, image: &[u8]) -> SignedOffer {
 }
 
 fn receiver(memory: &mut Memory) -> Receiver<&mut Memory> {
-    Receiver::new(memory, *owner().verifying_key(), RUNNING)
+    let lamp = LampInfo {
+        id: LAMP_ID,
+        version: RUNNING,
+    };
+    Receiver::new(memory, *owner().verifying_key(), lamp)
 }
 
 /// The sender's current packet.
@@ -110,6 +126,7 @@ fn a_program_arrives_whole_whatever_its_size() {
         assert!(receiver.is_done());
         assert_eq!(sender.bytes_sent(), len);
         assert_eq!(memory.bytes, image, "{len} bytes");
+        assert!(memory.active);
     }
 }
 
@@ -345,6 +362,44 @@ fn a_flash_error_stops_the_update() {
         Progress::Refused(Refusal::Storage)
     );
     assert!(!receiver.is_done());
+}
+
+#[test]
+fn the_wrong_program_is_never_activated() {
+    let image = program(3000);
+    let mut changed = image.clone();
+    changed[2999] ^= 1;
+    let mut memory = memory();
+    let mut sender = Sender::new(signed(NEWER, &image), &changed).unwrap();
+    finish(&mut sender, &mut receiver(&mut memory));
+    assert!(!memory.active);
+}
+
+#[test]
+fn a_program_that_cannot_be_activated_is_not_done() {
+    let image = program(3000);
+    let mut memory = memory();
+    memory.can_activate = false;
+    let mut receiver = receiver(&mut memory);
+    let mut sender = Sender::new(signed(NEWER, &image), &image).unwrap();
+    assert_eq!(
+        finish(&mut sender, &mut receiver),
+        Progress::Refused(Refusal::Storage)
+    );
+    assert!(!receiver.is_done());
+}
+
+#[test]
+fn a_lamp_says_who_it_is() {
+    let mut memory = memory();
+    let answer = receiver(&mut memory).receive(&encode(Message::Hello));
+    assert_eq!(
+        answer,
+        Some(Message::Lamp(LampInfo {
+            id: LAMP_ID,
+            version: RUNNING
+        }))
+    );
 }
 
 #[test]

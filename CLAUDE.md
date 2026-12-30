@@ -42,6 +42,7 @@ Workspace Cargo (`crates/*`, sauf `firmware`, cf. ADR-0007) :
 | `led_core` (`crates/core`) | Couleurs, température de blanc, transitions, effets. Indépendant du matériel. | `no_std`, testable sur Mac |
 | `ws2805` (`crates/ws2805`) | Pilote de la bande WS2805 (RGB + blanc chaud + blanc froid) : encodage des pixels en bits SPI (bande) et en impulsions (LED de la carte), testable sur Mac (l'envoi par SPI + DMA est dans `firmware`) | `no_std`, testable sur Mac |
 | `ota` (`crates/ota`) | Mises à jour par Wi-Fi (ADR-0021) : protocole d'envoi et signature, des deux côtés (Mac et lampe), sans réseau ni flash | `no_std`, testable sur Mac |
+| `updater` (`crates/updater`) | Commande du Mac pour les mises à jour par Wi-Fi : clé du propriétaire, recherche des lampes, envoi | Mac |
 | `firmware` (`crates/firmware`, **hors workspace**) | Programme du C6 : assemble bande + Wi-Fi + Matter (Embassy) | ESP32-C6 (`riscv32imac`) |
 
 Hors Cargo : `hardware/` contient l'électronique (circuit imprimé de la lampe, KiCad, ADR-0019).
@@ -51,10 +52,12 @@ Hors Cargo : `hardware/` contient l'électronique (circuit imprimé de la lampe,
 ## Commandes
 
 ```bash
-cargo test                           # tous les tests sur le Mac (led_core, ws2805, ota)
+cargo test                           # tous les tests sur le Mac (led_core, ws2805, ota, updater)
 cargo test -p led_core               # les tests d'un seul crate
 cargo clippy -p led_core --all-targets   # analyse du code (lint)
 cargo fmt                            # formatage automatique
+cargo run -p updater -- find         # liste les lampes du réseau (ADR-0021)
+cargo run -p updater -- send         # compile, signe et envoie le firmware par Wi-Fi
 ```
 
 Firmware (depuis `crates/firmware`, car il est hors workspace) :

@@ -89,8 +89,9 @@
 
 ## À essayer sur la carte (firmware du 2026-12-23)
 
-- [ ] Démarrage sans test des canaux, et retour rapide au dernier état
-- [ ] La lampe déjà appairée le reste (son numéro de série a changé)
+- [x] Démarrage sans test des canaux (2026-12-30)
+- [ ] Retour rapide au dernier état
+- [x] La lampe déjà appairée le reste (son numéro de série a changé) (2026-12-30)
 - [ ] Redémarrage 3 s après une panique (en provoquer une exprès)
 
 ## Questions ouvertes

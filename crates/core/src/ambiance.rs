@@ -53,8 +53,9 @@ const FLICKER_STEP_MS: u32 = 140;
 /// looks like it is going out.
 const FLICKER_MIN: u8 = 150;
 
-/// One round trip of the bounce (first pixel → last → first).
-const BOUNCE_ROUND_TRIP_MS: u32 = 3_000;
+/// One round trip of the bounce (first pixel → last → first). 6 s, after a
+/// try on the board: 3 s was too fast.
+const BOUNCE_ROUND_TRIP_MS: u32 = 6_000;
 /// The bounce's light fades over this many pixels on each side of its head.
 const BOUNCE_TAIL: u8 = 4;
 /// The hue moves on by this much at each round trip: 6 colors (red, yellow,

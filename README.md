@@ -49,9 +49,10 @@ Le code est découpé pour que tout ce qui ne dépend pas du matériel soit **te
 |---|---|---|
 | [`led_core`](crates/core) | Couleurs (RGB, HSV), températures de blanc, transitions, état de la lampe, effets, ambiances et signaux d'état. | `no_std`, testé sur Mac |
 | [`ws2805`](crates/ws2805) | Encodage des pixels de la bande WS2805 (5 canaux) en bits SPI, envoyés par DMA. | `no_std`, testé sur Mac |
+| [`ota`](crates/ota) | Mises à jour par Wi-Fi : protocole d'envoi et signature. Pas encore relié à la lampe. | `no_std`, testé sur Mac |
 | [`firmware`](crates/firmware) | Le programme de la puce : tâches Embassy, pile Matter, bande, bouton, sauvegarde en flash. | ESP32-C6 (`riscv32imac`) |
 
-`led_core` et `ws2805` ne connaissent ni la puce ni Matter : ils pourront resservir à d'autres projets.
+`led_core`, `ws2805` et `ota` ne connaissent ni la puce ni Matter : ils pourront resservir à d'autres projets.
 
 ## Matériel
 
@@ -68,7 +69,7 @@ Câblage, brochage et pièges à éviter : [HARDWARE.md](.claude/HARDWARE.md).
 
 ## Démarrer
 
-Les tests de `led_core` et `ws2805` tournent sur n'importe quel ordinateur avec Rust, sans carte :
+Les tests de `led_core`, `ws2805` et `ota` tournent sur n'importe quel ordinateur avec Rust, sans carte :
 
 ```bash
 cargo test

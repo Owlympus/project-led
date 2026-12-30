@@ -180,13 +180,14 @@ impl Lamps {
         match last {
             Some(last) if last.version() == version => Ok(last),
             Some(last) => Err(format!(
-                "La lampe répond, mais toujours en version {} : la nouvelle n'a pas démarré.",
+                "La lampe répond, mais toujours en version {} : l'autre ne marche pas.",
                 last.version()
             )
             .into()),
             None => Err(
-                "La lampe ne répond pas après son redémarrage. Son adresse a pu changer : \
-                 essaie `cargo run -p updater -- find`."
+                "La lampe ne répond pas. Si la nouvelle version ne marche pas, elle revient \
+                 seule à la précédente en 2 à 3 minutes : essaie ensuite \
+                 `cargo run -p updater -- find`."
                     .into(),
             ),
         }

@@ -48,7 +48,7 @@ mod wifi;
 use core::pin::pin;
 
 use embassy_futures::select::{Either, select};
-use esp_hal::peripherals::{ADC1, BT, FLASH, RNG, WIFI};
+use esp_hal::peripherals::{ADC1, BT, RNG, WIFI};
 use esp_hal::rng::{Trng, TrngSource};
 use led_core::Ambiance;
 use log::info;
@@ -86,6 +86,7 @@ use status::{WifiWatcher, watch_status};
 use wifi::{LampNetwork, LampWifi};
 
 use crate::flash::Flash;
+use crate::trial::Trial;
 use crate::update::Updates;
 
 /// Memory for the stack's internal futures, on top of the stack itself.
@@ -125,7 +126,8 @@ pub async fn run(
     bt: BT<'static>,
     rng: RNG<'static>,
     adc1: ADC1<'static>,
-    flash: FLASH<'static>,
+    flash: Flash,
+    trial: Trial,
     forget_pairing: bool,
 ) -> ! {
     let stack = STACK.uninit().init_with(MatterStack::init(
@@ -253,7 +255,6 @@ pub async fn run(
             Async(on_off_handler::HandlerAdaptor(pixel_check)),
         );
 
-    let flash = Flash::new(flash);
     // Matter's saved data lives in the flash's NVS partition. `startup`
     // reads it back: the pairing, then each cluster's last value.
     let mut store = store::flash_store(flash.nvs(), forget_pairing);
@@ -271,6 +272,7 @@ pub async fn run(
             weak_rand,
             stack.context().ble_context(),
             Updates::new(&flash),
+            (&flash, trial),
         ),
         &crypto,
         (NODE, handler),

@@ -36,6 +36,12 @@ Une fois la carte dans le pied, chaque nouvelle version du firmware demande de b
 - **Clé** : créée par `updater key`. La partie secrète va dans `~/.config/project-led/update-key` (lisible seulement par le propriétaire, non chiffrée) ; la partie publique dans `crates/firmware/update-key.pub`, incluse dans le programme. Fichier vide : la lampe n'accepte aucune mise à jour.
 - **Trouver les lampes** : le Mac envoie « qui est là ? » à tout le réseau local ; chaque lampe répond avec son numéro de série et sa version. Après l'envoi, la commande attend que la lampe annonce la nouvelle version.
 
+## Retour en arrière (étape 4)
+- Une version reçue par Wi-Fi est marquée « nouvelle » dans `otadata`, puis « à l'essai » à son premier démarrage. Elle est gardée après **20 s de suite sur le réseau** : elle peut alors au moins recevoir la mise à jour suivante.
+- Si la lampe redémarre avant, quelle qu'en soit la raison, la version est marquée « invalide » : le programme de démarrage l'ignore et relance la précédente. Une coupure de courant pendant l'essai a donc le même effet ; il suffit de renvoyer la mise à jour.
+- Le **chien de garde matériel** (RWDT) redémarre la puce si l'essai n'est pas réussi en 2 min : programme figé, ou Wi-Fi jamais rejoint.
+- Un programme flashé par USB n'est pas mis à l'essai.
+
 ## Alternatives envisagées
 - **Par l'app Maison** : Apple cherche les mises à jour dans le registre officiel de Matter, où notre lampe (identifiants de test) ne figure pas.
 - **Par Matter, avec notre propre distributeur** : `rs-matter` a les deux côtés (*OTA Requestor* et *Provider*), mais le Mac devrait rejoindre la même *fabric* que la lampe. Trop de complications pour deux lampes.
@@ -46,7 +52,7 @@ Une fois la carte dans le pied, chaque nouvelle version du firmware demande de b
 - La **carte finale** a besoin de 8 Mo : proposition, remplacer l'ESP32-C6-MINI-1-N4 par l'**ESP32-C6-MINI-1-H8** (mêmes dimensions, même fiche technique). Prix, stock et pose par le fabricant à vérifier. Sur une carte de 4 Mo, cette table ne convient pas.
 - Passer à cette table demande **un flash par USB**. L'appairage est conservé (vérifié sur la carte, 2026-12-30).
 - Une panne avant que notre code de retour ne tourne (ou dans ce code) se répare par la prise USB-C.
-- Tant que l'étape 4 n'est pas faite, une nouvelle version qui plante en boucle se répare par USB.
+- L'essai ne protège que les mises à jour **reçues par** un firmware 0.3.0 ou plus : c'est la version en service qui marque la nouvelle « à l'essai ».
 - `matter/wifi.rs` reprend une partie du pilote Wi-Fi de `rs-matter-embassy` : à comparer avec l'original à chaque mise à jour de cette bibliothèque.
 - **Perdre la clé secrète** oblige à en créer une autre et à reflasher chaque lampe par USB.
 

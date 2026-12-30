@@ -49,6 +49,7 @@ mod offer;
 mod public_key;
 mod receiver;
 mod sender;
+mod trial;
 mod version;
 
 pub use message::{BLOCK_SIZE, LampInfo, MAX_DATAGRAM, PORT, Refusal};
@@ -56,6 +57,7 @@ pub use offer::{Offer, SignedOffer};
 pub use public_key::{PublicKeyText, parse_public_key};
 pub use receiver::{Receiver, Slot};
 pub use sender::{Progress, Sender};
+pub use trial::{Mark, PROOF_MS, Startup, Trial};
 pub use version::Version;
 
 // The key types, so that users of this crate need not depend on `p256`.

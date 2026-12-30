@@ -8,7 +8,7 @@
 
 use core::pin::pin;
 
-use embassy_futures::select::{Either3, select3};
+use embassy_futures::select::{Either4, select4};
 use esp_hal::peripherals::{BT, WIFI};
 use esp_radio::wifi::{ControllerConfig, Interface, PowerSaveMode, WifiController};
 use rs_matter_embassy::ble::BtpGattContext;
@@ -28,6 +28,8 @@ use rs_matter_embassy::wireless::EmbassyGatt;
 use rs_matter_embassy::wireless::esp::EspGattPeripheral;
 use static_cell::ConstStaticCell;
 
+use crate::flash::Flash;
+use crate::trial::Trial;
 use crate::update::{Buffers, Updates};
 
 /// What the Matter stack keeps for its network: the Wi-Fi networks it knows,
@@ -66,6 +68,7 @@ pub(super) struct LampWifi<'a, R> {
     rand: R,
     bluetooth: &'a BtpGattContext,
     updates: Updates<'a>,
+    trial: (&'a Flash, Trial),
     memory: &'static mut Memory,
 }
 
@@ -77,6 +80,7 @@ impl<'a, R> LampWifi<'a, R> {
         rand: R,
         bluetooth: &'a BtpGattContext,
         updates: Updates<'a>,
+        trial: (&'a Flash, Trial),
     ) -> Self {
         Self {
             wifi,
@@ -84,6 +88,7 @@ impl<'a, R> LampWifi<'a, R> {
             rand,
             bluetooth,
             updates,
+            trial,
             memory: MEMORY.take(),
         }
     }
@@ -121,7 +126,8 @@ impl<R: Rng + Copy> WifiCoexDriver for LampWifi<'_, R> {
         let matter_network = EnetStack::new(network, &self.memory.matter_buffers);
         let netif = EnetNetif::new(network, InterfaceTypeEnum::WiFi);
 
-        // Side by side: Matter, the network itself, and the updates. Only
+        // Side by side: Matter, the network itself, the updates, and
+        // the trial of a new program. Only
         // Matter ever stops.
         let matter = pin!(matter.run(
             &matter_network,
@@ -131,8 +137,10 @@ impl<R: Rng + Copy> WifiCoexDriver for LampWifi<'_, R> {
             &mut bluetooth,
         ));
         let updates = pin!(self.updates.run(network, &mut self.memory.update_buffers));
-        match select3(matter, runner.run(), updates).await {
-            Either3::First(result) => result,
+        let (flash, trial) = &mut self.trial;
+        let trial = pin!(trial.run(flash, network));
+        match select4(matter, runner.run(), updates, trial).await {
+            Either4::First(result) => result,
         }
     }
 }

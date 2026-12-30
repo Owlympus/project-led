@@ -165,7 +165,7 @@ Au démarrage, toute la bande s'allume en rouge, vert, bleu, blanc chaud, blanc 
 
 ## 9. Mettre à jour par Wi-Fi
 
-> **Statut :** essayé sur la vraie carte (2 Mo envoyés en 32 s). Garder le câble USB à portée : une version qui plante se répare par USB.
+> **Statut :** essayé sur la vraie carte (2 Mo envoyés en 32 s). Retour automatique à la version précédente vérifié avec un programme qui plante ; pas encore avec un programme figé ou sans Wi-Fi.
 
 Une fois la lampe préparée, plus besoin de câble pour changer son programme ([ADR-0021](../.claude/decisions/0021-mises-a-jour-par-wifi.md)). Toutes les commandes `updater` se lancent depuis la racine du projet.
 
@@ -192,6 +192,14 @@ Une fois la lampe préparée, plus besoin de câble pour changer son programme (
 
    La commande compile, trouve la lampe, envoie, puis attend qu'elle redémarre et annonce la nouvelle version.
 
+La nouvelle version est d'abord **à l'essai** : si elle plante, se fige ou ne rejoint pas le Wi-Fi en 2 min, la lampe revient seule à la précédente. Ne pas la débrancher pendant les 30 premières secondes, sinon elle y revient aussi (il suffit alors de renvoyer la mise à jour).
+
+Pour vérifier ce filet de sécurité, cette commande envoie exprès un programme qui plante, et attend le retour de l'ancien (firmware 0.3.0 ou plus sur la lampe, et `version` augmentée) :
+
+```bash
+cargo run -p updater -- crash-test
+```
+
 Avec plusieurs lampes, `cargo run -p updater -- find` donne leur adresse ; ajouter celle de la lampe à mettre à jour après `send`.
 
 Un envoi coupé ne casse rien : la lampe garde son programme, et relancer la commande reprend où elle en était.
@@ -212,7 +220,7 @@ Un envoi coupé ne casse rien : la lampe garde son programme, et relancer la com
 | Rouge et vert inversés sur la bande (ou les deux blancs) | Régler `STRIP_ORDER` dans `crates/firmware/src/main.rs` (voir HARDWARE, *Protocole de la bande*). |
 | `updater` ne trouve pas la lampe | Le message d'erreur liste les vérifications. Sinon, donner son adresse : `send 192.168.…` (visible dans l'interface de la box). |
 | Après `espflash monitor`, aucun log et la lampe ne répond plus | La puce est sans doute restée en mode téléchargement (vu une fois) : appuyer sur **RESET**. |
-| Après une mise à jour par Wi-Fi, la lampe redémarre en boucle | La reflasher par USB (section 6) : elle repart sur ce programme-là. |
+| Après une mise à jour par Wi-Fi, la lampe redémarre en boucle | Attendre 3 min qu'elle revienne à la version précédente. Sinon, la reflasher par USB (section 6) : elle repart sur ce programme-là. |
 | La bande clignote au hasard | Adaptateur de niveau absent ou masse non commune (voir HARDWARE, *Pièges connus*). |
 
 ## 11. Avant de commiter

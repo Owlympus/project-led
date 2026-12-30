@@ -63,7 +63,8 @@
   - [ ] À regarder : une ambiance saccade-t-elle pendant l'envoi ? un envoi coupé reprend-il ?
   - [x] Étape 4 : retour à la version précédente si la nouvelle ne marche pas (`trial.rs`, firmware 0.3.0, 2026-12-30)
   - [x] Sur la vraie carte : 0.3.0 reçue par Wi-Fi, puis `updater crash-test` : la 0.3.1 plante, la lampe revient seule en 0.3.0 (2026-12-30)
-  - [ ] Sur la vraie carte : une mise à jour normale reçue par la 0.3.0, gardée après son essai ; le chien de garde (Wi-Fi jamais rejoint) n'est pas essayé non plus
+  - [x] Sur la vraie carte : une mise à jour normale reçue par la 0.3.0, gardée après son essai et un redémarrage (2026-12-30)
+  - [ ] Pas essayé : le chien de garde (programme figé, Wi-Fi jamais rejoint)
 - [ ] **5. Boîtier** : tube acrylique, diffusion, dissipation thermique
   - [x] Emplacement de la carte : dans le pied, lampe debout (ADR-0020, 2026-12-26)
   - [x] Longueur : deux lampes de 2 m (40 pixels chacune), 1 m de bande en réserve (2026-12-26)

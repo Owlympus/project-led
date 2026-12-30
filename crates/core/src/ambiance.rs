@@ -22,6 +22,9 @@ pub enum Ambiance {
     /// A light that sweeps back and forth along the bar, in a new color
     /// after each round trip.
     Bounce,
+    /// One pixel at a time goes through every color, then the two whites,
+    /// before handing over to the next one: to look at the strip up close.
+    PixelCheck,
 }
 
 /// Orange (with some warm white for depth) → pink → violet.
@@ -62,13 +65,31 @@ const BOUNCE_TAIL: u8 = 4;
 /// green, cyan, blue, magenta), then the cycle starts again.
 const BOUNCE_HUE_STEP_DEGREES: u32 = 60;
 
+/// What each pixel goes through in turn: lights up, around the color wheel,
+/// warm white, cold white, and goes out.
+const PIXEL_CHECK: [Rgbcct; 10] = [
+    Rgbcct::OFF,
+    Rgbcct::new(255, 0, 0, 0, 0),   // red
+    Rgbcct::new(255, 255, 0, 0, 0), // yellow
+    Rgbcct::new(0, 255, 0, 0, 0),   // green
+    Rgbcct::new(0, 255, 255, 0, 0), // cyan
+    Rgbcct::new(0, 0, 255, 0, 0),   // blue
+    Rgbcct::new(255, 0, 255, 0, 0), // magenta
+    Rgbcct::new(0, 0, 0, 255, 0),   // warm white
+    Rgbcct::new(0, 0, 0, 0, 255),   // cold white
+    Rgbcct::OFF,
+];
+/// How long each pixel takes to go through [`PIXEL_CHECK`].
+const PIXEL_CHECK_MS: u32 = 4_000;
+
 impl Ambiance {
     /// Every ambiance, in a fixed order (to list them in Matter).
-    pub const ALL: [Ambiance; 4] = [
+    pub const ALL: [Ambiance; 5] = [
         Ambiance::Sunset,
         Ambiance::Aurora,
         Ambiance::Campfire,
         Ambiance::Bounce,
+        Ambiance::PixelCheck,
     ];
 
     /// How many ambiances there are. A `const`: it can size arrays.
@@ -88,6 +109,7 @@ impl Ambiance {
             Ambiance::Aurora => "Aurore boréale",
             Ambiance::Campfire => "Feu de camp",
             Ambiance::Bounce => "Va-et-vient",
+            Ambiance::PixelCheck => "Test des pixels",
         }
     }
 
@@ -95,7 +117,7 @@ impl Ambiance {
     pub const fn is_animated(self) -> bool {
         match self {
             Ambiance::Sunset => false,
-            Ambiance::Aurora | Ambiance::Campfire | Ambiance::Bounce => true,
+            Ambiance::Aurora | Ambiance::Campfire | Ambiance::Bounce | Ambiance::PixelCheck => true,
         }
     }
 
@@ -110,6 +132,11 @@ impl Ambiance {
         }
 
         let len = pixels.len();
+        // The pixel check's turn: which pixel is lit, and its color. `max(1)`:
+        // no division by zero on an empty strip.
+        let lit = (elapsed_ms / PIXEL_CHECK_MS) as usize % len.max(1);
+        let progress = (elapsed_ms % PIXEL_CHECK_MS) * u16::MAX as u32 / PIXEL_CHECK_MS;
+
         for (index, pixel) in pixels.iter_mut().enumerate() {
             let position = pixel_position(index, len);
             *pixel = match self {
@@ -131,6 +158,8 @@ impl Ambiance {
                         FLICKER_MIN as u32 + flicker as u32 * (255 - FLICKER_MIN as u32) / 255;
                     gradient_at(&CAMPFIRE, heat as u16 * 257).scale(level as u8)
                 }
+                Ambiance::PixelCheck if index == lit => gradient_at(&PIXEL_CHECK, progress as u16),
+                Ambiance::PixelCheck => Rgbcct::OFF,
                 // Drawn above, before the loop.
                 Ambiance::Bounce => unreachable!(),
             };
@@ -268,11 +297,46 @@ mod tests {
     }
 
     #[test]
+    fn pixel_check_goes_through_every_color_then_the_next_pixel() {
+        // The color of the only pixel lit, at each step of the first turn.
+        let segments = PIXEL_CHECK.len() as u32 - 1;
+        for (step, stop) in PIXEL_CHECK.iter().enumerate().take(segments as usize) {
+            // Rounded up: at or just past the step.
+            let elapsed_ms = (step as u32 * PIXEL_CHECK_MS).div_ceil(segments);
+            let pixel = frame(Ambiance::PixelCheck, elapsed_ms)[0];
+            let channels = |p: Rgbcct| [p.r, p.g, p.b, p.warm, p.cold];
+            for (got, wanted) in channels(pixel).into_iter().zip(channels(*stop)) {
+                assert!(got.abs_diff(wanted) <= 2, "step {step}: {pixel:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn pixel_check_lights_one_pixel_at_a_time() {
+        for turn in 0..30 {
+            let pixels = frame(
+                Ambiance::PixelCheck,
+                turn * PIXEL_CHECK_MS + PIXEL_CHECK_MS / 2,
+            );
+            for (index, pixel) in pixels.iter().enumerate() {
+                assert_eq!(*pixel != Rgbcct::OFF, index == turn as usize);
+            }
+        }
+        // After the last pixel, the first one again.
+        assert_eq!(
+            frame(Ambiance::PixelCheck, 30 * PIXEL_CHECK_MS + 500),
+            frame(Ambiance::PixelCheck, 500)
+        );
+        Ambiance::PixelCheck.render(500, &mut []); // no panic without pixels
+    }
+
+    #[test]
     fn only_sunset_is_still() {
         assert!(!Ambiance::Sunset.is_animated());
         assert!(Ambiance::Aurora.is_animated());
         assert!(Ambiance::Campfire.is_animated());
         assert!(Ambiance::Bounce.is_animated());
+        assert!(Ambiance::PixelCheck.is_animated());
     }
 
     #[test]

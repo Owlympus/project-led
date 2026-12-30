@@ -13,8 +13,10 @@ use rs_matter_embassy::persist::SeqMapKvBlobStore;
 /// Opens the flash's NVS partition as a key-value store for Matter.
 ///
 /// The partition table (written by `espflash` next to the program) says
-/// where NVS is; with the default table, 24 KB at 0x9000. Reading it
-/// instead of hard-coding the address keeps working if the table changes.
+/// where NVS is: 24 KB at 0x9000 (`partitions.csv`). Reading it instead of
+/// hard-coding the address keeps working if the table changes.
+///
+/// It also logs which of the two program slots the lamp runs from (ADR-0021).
 ///
 /// With `erase`, the partition is wiped first: the lamp forgets its pairing
 /// and its last state, as on its very first start.
@@ -30,8 +32,19 @@ pub(super) fn flash_store(
     let mut flash = FlashStorage::new(flash);
 
     let mut table = [0u8; PARTITION_TABLE_MAX_LEN];
-    let nvs = partitions::read_partition_table(&mut flash, &mut table)
-        .expect("partition table")
+    let partitions =
+        partitions::read_partition_table(&mut flash, &mut table).expect("partition table");
+    // `if let` with two patterns inside each other: only when there is no
+    // error (`Ok`) *and* a partition was found (`Some`). Just a log: not
+    // worth stopping the lamp if it is missing.
+    if let Ok(Some(slot)) = partitions.booted_partition() {
+        info!(
+            "Running from {} ({:#x})",
+            slot.label_as_str(),
+            slot.offset()
+        );
+    }
+    let nvs = partitions
         .find_partition(PartitionType::Data(DataPartitionSubType::Nvs))
         .expect("partition table")
         .expect("no NVS partition in the partition table");

@@ -10,7 +10,7 @@ Jusqu'à l'étape 4b, Matter utilisait un stockage factice (`DummyKvBlobStore`) 
 
 ## Décision
 - **`SeqMapKvBlobStore`** de `rs-matter-embassy` comme stockage clé-valeur. Il s'appuie sur `sequential-storage`, qui écrit en ajoutant à la suite et répartit l'usure sur les pages de la flash.
-- Zone utilisée : la **partition NVS** de la table des partitions (24 Ko à 0x9000 avec la table par défaut d'`espflash`). Son adresse est **lue dans la table** au démarrage (`esp-bootloader-esp-idf`), pas écrite en dur. C'est la forme de partition pour laquelle `rs-matter-embassy` teste ce stockage.
+- Zone utilisée : la **partition NVS** de la table des partitions (24 Ko à 0x9000 ; même place dans notre propre table depuis l'ADR-0021). Son adresse est **lue dans la table** au démarrage (`esp-bootloader-esp-idf`), pas écrite en dur. C'est la forme de partition pour laquelle `rs-matter-embassy` teste ce stockage.
 - Accès à la flash par `esp-storage` (bloquant), adapté en asynchrone par `embassy-embedded-hal` (`BlockingAsync`), comme l'attend le stockage.
 - **Le dernier état de la lampe n'a pas de code à nous** : les clusters On/Off, Level Control et Color Control de `rs-matter` se sauvegardent eux-mêmes, 3 s après le dernier changement, et se rechargent au démarrage. La bande reçoit alors l'état restauré par le chemin habituel (`LIGHT_CHANGED`).
 

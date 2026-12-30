@@ -2,7 +2,10 @@
 include = ["esp-config.toml"]
 
 [target.riscv32imac-unknown-none-elf]
-runner = "espflash flash --monitor --chip esp32c6"
+# Flashes over USB, always into the first slot (`ota_0`, see `partitions.csv`).
+# Erasing `otadata` makes the lamp start from that slot, even if it was running
+# an update received in the other one.
+runner = "espflash flash --monitor --chip esp32c6 --erase-parts otadata"
 
 [build]
 rustflags = [

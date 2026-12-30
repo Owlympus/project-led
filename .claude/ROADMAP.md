@@ -52,6 +52,7 @@
     - [x] `led_core::ambiance` : les trois ambiances, dessinées pixel par pixel ; outils `gradient_at`, `ping_pong`, `smooth_noise`, `Rgbcct::lerp` ; testés sur Mac
     - [x] `firmware` : un interrupteur Matter par ambiance (endpoints 2 à 4), règles avec la lampe principale, fondu d'image de 0,8 s
     - [x] Quatrième ambiance, **Va-et-vient** (2026-12-06) : une lumière qui balaie la barre, d'une nouvelle couleur à chaque aller-retour (endpoint 5)
+    - [x] Cinquième ambiance, **Test des pixels** (2026-12-30) : un pixel à la fois passe par toutes les couleurs et les deux blancs (endpoint 6) ; vue sur la bande, les 3 LED d'une section s'allument ensemble
   - [ ] Sur la vraie carte : les tuiles dans l'app Maison, leur renommage, les règles (une seule ambiance, couleur qui la quitte…)
 - [ ] **5. Boîtier** : tube acrylique, diffusion, dissipation thermique
   - [x] Emplacement de la carte : dans le pied, lampe debout (ADR-0020, 2026-12-26)

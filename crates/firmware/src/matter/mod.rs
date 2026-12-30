@@ -16,7 +16,7 @@
 //! The stack calls them, they update the shared state ([`light`]) and wake
 //! the strip task up through [`LIGHT_CHANGED`]:
 //! - [`on_off`], [`level`] and [`color`]: the light itself;
-//! - [`ambiance`]: one extra switch per ambiance (endpoints 2 to 5; step
+//! - [`ambiance`]: one extra switch per ambiance (endpoints 2 to 6; step
 //!   4f, ADR-0014).
 //!
 //! Around them:
@@ -177,7 +177,7 @@ pub async fn run(
             AmbianceSwitch(ambiance),
         )
     });
-    let [sunset, aurora, campfire, bounce] = &ambiance_switches;
+    let [sunset, aurora, campfire, bounce, pixel_check] = &ambiance_switches;
 
     // The clusters work together: switching on with a fade goes through the
     // level, and colors can be refused while the lamp is off.
@@ -243,6 +243,10 @@ pub async fn run(
         .chain(
             on_ambiance::<{ AMBIANCE_ENDPOINT_IDS[3] }>,
             Async(on_off_handler::HandlerAdaptor(bounce)),
+        )
+        .chain(
+            on_ambiance::<{ AMBIANCE_ENDPOINT_IDS[4] }>,
+            Async(on_off_handler::HandlerAdaptor(pixel_check)),
         );
 
     // Matter's saved data lives in the flash's NVS partition. `startup`

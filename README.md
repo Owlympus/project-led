@@ -20,7 +20,7 @@ Une bande LED **RGB + blanc chaud + blanc froid** glissée dans un tube acryliqu
 |---|---|---|
 | 🏠 | **App Maison native** | Lampe Matter (*Extended Color Light*), appairée par QR code via Bluetooth ; l'iPhone lui transmet le Wi-Fi. |
 | 🎨 | **Couleurs et blancs** | Luminosité, teinte et saturation, température de blanc de 3000 K à 6500 K, grâce aux deux LED blanches. |
-| 🌅 | **Ambiances** | *Coucher de soleil*, *Aurore boréale*, *Feu de camp*, *Va-et-vient* : des dégradés et animations pixel par pixel, chacun pilotable comme un interrupteur dans l'app Maison (scènes, automatisations, Siri). |
+| 🌅 | **Ambiances** | *Coucher de soleil*, *Aurore boréale*, *Feu de camp*, *Va-et-vient*, et un *Test des pixels* pour contrôler la bande : des dégradés et animations pixel par pixel, chacun pilotable comme un interrupteur dans l'app Maison (scènes, automatisations, Siri). |
 | ✨ | **Transitions douces** | Fondus à l'allumage, entre deux couleurs et entre deux ambiances ; correction gamma. |
 | 💾 | **Mémoire** | L'appairage et le dernier état sont gardés en flash : la lampe revient comme elle était après une coupure. |
 | 👆 | **Bouton tactile** | Un appui allume ou éteint la lampe (l'app suit). Maintenu au démarrage, il efface l'appairage. |
@@ -93,7 +93,7 @@ Le guide complet est dans [docs/mise-en-route.md](docs/mise-en-route.md) : insta
 ## Limites connues
 
 - **Lampe non certifiée** : elle utilise les certificats de test de Matter, l'app Maison affiche donc un avertissement à l'ajout.
-- **Noms à changer à la main** : l'app Maison nomme la lampe et ses quatre ambiances « Lumière » à « Lumière 5 ».
+- **Noms à changer à la main** : l'app Maison nomme la lampe et ses cinq ambiances « Lumière » à « Lumière 6 ».
 - **Wi-Fi 2,4 GHz seulement** : l'ESP32-C6 ne capte pas le 5 GHz.
 
 ## Documentation du projet

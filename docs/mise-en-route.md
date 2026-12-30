@@ -165,7 +165,7 @@ Au démarrage, toute la bande s'allume en rouge, vert, bleu, blanc chaud, blanc 
 
 ## 9. Mettre à jour par Wi-Fi
 
-> **Statut :** essayé sur la vraie carte (2 Mo envoyés en 32 s). Le retour automatique à la version précédente n'a pas encore été essayé : garder le câble USB à portée.
+> **Statut :** essayé sur la vraie carte (2 Mo envoyés en 32 s). Retour automatique à la version précédente vérifié avec un programme qui plante ; pas encore avec un programme figé ou sans Wi-Fi.
 
 Une fois la lampe préparée, plus besoin de câble pour changer son programme ([ADR-0021](../.claude/decisions/0021-mises-a-jour-par-wifi.md)). Toutes les commandes `updater` se lancent depuis la racine du projet.
 

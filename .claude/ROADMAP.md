@@ -62,7 +62,8 @@
   - [x] Sur la vraie carte : clé créée, flash par USB, puis première mise à jour par Wi-Fi, de 0.2.0 à 0.2.1 en 32 s (2026-12-30)
   - [ ] À regarder : une ambiance saccade-t-elle pendant l'envoi ? un envoi coupé reprend-il ?
   - [x] Étape 4 : retour à la version précédente si la nouvelle ne marche pas (`trial.rs`, firmware 0.3.0, 2026-12-30)
-  - [ ] Sur la vraie carte : passer en 0.3.0, puis `updater crash-test` (guide, section 9)
+  - [x] Sur la vraie carte : 0.3.0 reçue par Wi-Fi, puis `updater crash-test` : la 0.3.1 plante, la lampe revient seule en 0.3.0 (2026-12-30)
+  - [ ] Sur la vraie carte : une mise à jour normale reçue par la 0.3.0, gardée après son essai ; le chien de garde (Wi-Fi jamais rejoint) n'est pas essayé non plus
 - [ ] **5. Boîtier** : tube acrylique, diffusion, dissipation thermique
   - [x] Emplacement de la carte : dans le pied, lampe debout (ADR-0020, 2026-12-26)
   - [x] Longueur : deux lampes de 2 m (40 pixels chacune), 1 m de bande en réserve (2026-12-26)

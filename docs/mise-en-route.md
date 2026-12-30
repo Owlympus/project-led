@@ -59,13 +59,13 @@ cd project-led
 cargo test
 ```
 
-`cargo test` compile et teste **sur le Mac** les crates indépendants du matériel (`led_core`, `ws2805`). Tout doit passer, sans carte branchée.
+`cargo test` compile et teste **sur le Mac** les crates indépendants du matériel (`led_core`, `ws2805`, `ota`) et la commande de mise à jour (`updater`). Tout doit passer, sans carte branchée.
 
 Le dépôt contient deux projets Cargo (voir [ADR-0007](../.claude/decisions/0007-firmware-hors-workspace.md)) :
 
 | Dossier | Ce que c'est | Où lancer les commandes |
 |---|---|---|
-| racine | `led_core` et `ws2805`, testés sur le Mac | `project-led/` |
+| racine | `led_core`, `ws2805`, `ota` et `updater`, testés sur le Mac | `project-led/` |
 | `crates/firmware` | le programme du C6 | `project-led/crates/firmware/` |
 
 ## 4. Compiler le firmware
@@ -163,7 +163,40 @@ cargo run --release --features channel-test
 
 Au démarrage, toute la bande s'allume en rouge, vert, bleu, blanc chaud, blanc froid puis s'éteint, 1 s chacun, et les logs annoncent la couleur attendue. Si la bande montre autre chose, la marche à suivre est dans [HARDWARE](../.claude/HARDWARE.md), section *Protocole de la bande*.
 
-## 9. En cas de problème
+## 9. Mettre à jour par Wi-Fi
+
+> **Statut :** pas encore essayé sur la vraie carte. Garder le câble USB à portée pour les premiers essais.
+
+Une fois la lampe préparée, plus besoin de câble pour changer son programme ([ADR-0021](../.claude/decisions/0021-mises-a-jour-par-wifi.md)). Toutes les commandes `updater` se lancent depuis la racine du projet.
+
+**Une seule fois :**
+
+1. Créer la clé qui signe les mises à jour. La lampe n'acceptera que les programmes signés avec elle :
+
+   ```bash
+   cargo run -p updater -- key
+   ```
+
+   La clé secrète reste sur le Mac (`~/.config/project-led/update-key`) : ne pas la mettre dans le dépôt, et en garder une copie en lieu sûr. La clé publique va dans `crates/firmware/update-key.pub`, à commiter.
+
+2. Flasher chaque lampe par USB, pour qu'elle connaisse la clé publique (section 6). Les logs doivent dire `Updates: running version …`.
+
+**À chaque mise à jour :**
+
+1. Augmenter `version` dans `crates/firmware/Cargo.toml` (la lampe refuse une version qui n'est pas plus récente).
+2. Envoyer, depuis le même réseau que la lampe :
+
+   ```bash
+   cargo run -p updater -- send
+   ```
+
+   La commande compile, trouve la lampe, envoie, puis attend qu'elle redémarre et annonce la nouvelle version.
+
+Avec plusieurs lampes, `cargo run -p updater -- find` donne leur adresse ; ajouter celle de la lampe à mettre à jour après `send`.
+
+Un envoi coupé ne casse rien : la lampe garde son programme, et relancer la commande reprend où elle en était.
+
+## 10. En cas de problème
 
 | Symptôme | Piste |
 |---|---|
@@ -177,9 +210,11 @@ Au démarrage, toute la bande s'allume en rouge, vert, bleu, blanc chaud, blanc 
 | La lampe redémarre en boucle (`Restarting in 3 s` dans les logs) | Le programme panique : la cause est écrite juste au-dessus de cette ligne. |
 | Panique au démarrage de Matter (*bump allocator*) | Augmenter `BUMP_SIZE` dans `crates/firmware/src/matter/mod.rs`. |
 | Rouge et vert inversés sur la bande (ou les deux blancs) | Régler `STRIP_ORDER` dans `crates/firmware/src/main.rs` (voir HARDWARE, *Protocole de la bande*). |
+| `updater` ne trouve pas la lampe | Le message d'erreur liste les vérifications. Sinon, donner son adresse : `send 192.168.…` (visible dans l'interface de la box). |
+| Après une mise à jour par Wi-Fi, la lampe redémarre en boucle | La reflasher par USB (section 6) : elle repart sur ce programme-là. |
 | La bande clignote au hasard | Adaptateur de niveau absent ou masse non commune (voir HARDWARE, *Pièges connus*). |
 
-## 10. Avant de commiter
+## 11. Avant de commiter
 
 Les règles du projet (branches, PR, messages de commit) sont dans [CLAUDE.md](../CLAUDE.md). Les vérifications :
 

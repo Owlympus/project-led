@@ -1994,13 +1994,14 @@ checksum = "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1"
 
 [[package]]
 name = "firmware"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "embassy-embedded-hal",
  "embassy-executor",
  "embassy-futures",
  "embassy-sync 0.8.0",
  "embassy-time",
+ "embedded-storage",
  "esp-alloc",
  "esp-backtrace",
  "esp-bootloader-esp-idf",
@@ -2012,6 +2013,7 @@ dependencies = [
  "esp-storage",
  "led_core",
  "log",
+ "ota",
  "rs-matter-embassy",
  "static_cell",
  "ws2805",
@@ -3101,6 +3103,14 @@ dependencies = [
  "env_logger",
  "fs_extra",
  "log",
+]
+
+[[package]]
+name = "ota"
+version = "0.1.0"
+dependencies = [
+ "p256",
+ "sha2",
 ]
 
 [[package]]

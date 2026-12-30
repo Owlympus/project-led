@@ -26,8 +26,15 @@ Une fois la carte dans le pied, chaque nouvelle version du firmware demande de b
 - Le Mac envoie d'abord une **offre signée** (version, taille, SHA-256 du programme), puis le programme par **blocs de 1 024 octets**, un à la fois. La lampe répond à chaque message ; sans réponse, le Mac renvoie le même. Après une coupure, l'envoi reprend où il en était, tant que la lampe n'a pas redémarré.
 - **Signature ECDSA P-256** et SHA-256, avec les bibliothèques que Matter embarque déjà (`p256`, `sha2`, mêmes versions).
 - La lampe refuse une version **qui n'est pas plus récente** que la sienne : sinon, quelqu'un pourrait lui renvoyer une ancienne mise à jour enregistrée sur le réseau. Pour revenir volontairement en arrière, on signe l'ancien programme avec un numéro plus grand.
-- Chaque message tient dans un paquet **UDP**, que `rs-matter-embassy` permet sans modification.
+- Chaque message tient dans un paquet **UDP**, port 42424.
 - Le programme n'est pas chiffré. Quelqu'un sur le réseau local peut gêner un envoi, pas installer un programme.
+
+## Dans la lampe et sur le Mac (étape 3)
+- **Réseau** : le pilote Wi-Fi tout fait de `rs-matter-embassy` n'a que deux connexions UDP, déjà prises par Matter, et ne donne pas accès à sa pile réseau. La lampe a donc le sien (`matter/wifi.rs`), assemblé avec les mêmes briques publiques, qui fait tourner la réception à côté de Matter.
+- **Flash** : une seule flash partagée (`flash.rs`), dont chacun ne voit que sa partition. La mise à jour efface secteur par secteur (4 Ko) au fil de l'envoi : la lampe s'arrête de courts instants, une ambiance peut donc saccader pendant l'envoi.
+- **Numéro de version** : celui de `crates/firmware/Cargo.toml`, à augmenter avant chaque envoi. La commande le lit dans le programme compilé.
+- **Clé** : créée par `updater key`. La partie secrète va dans `~/.config/project-led/update-key` (lisible seulement par le propriétaire, non chiffrée) ; la partie publique dans `crates/firmware/update-key.pub`, incluse dans le programme. Fichier vide : la lampe n'accepte aucune mise à jour.
+- **Trouver les lampes** : le Mac envoie « qui est là ? » à tout le réseau local ; chaque lampe répond avec son numéro de série et sa version. Après l'envoi, la commande attend que la lampe annonce la nouvelle version.
 
 ## Alternatives envisagées
 - **Par l'app Maison** : Apple cherche les mises à jour dans le registre officiel de Matter, où notre lampe (identifiants de test) ne figure pas.
@@ -39,7 +46,9 @@ Une fois la carte dans le pied, chaque nouvelle version du firmware demande de b
 - La **carte finale** a besoin de 8 Mo : proposition, remplacer l'ESP32-C6-MINI-1-N4 par l'**ESP32-C6-MINI-1-H8** (mêmes dimensions, même fiche technique). Prix, stock et pose par le fabricant à vérifier. Sur une carte de 4 Mo, cette table ne convient pas.
 - Passer à cette table demande **un flash par USB**. L'appairage est conservé (vérifié sur la carte, 2026-12-30).
 - Une panne avant que notre code de retour ne tourne (ou dans ce code) se répare par la prise USB-C.
-- Reste à choisir à l'étape 3 : d'où vient le numéro de version, et comment Matter et la mise à jour partagent la flash.
+- Tant que l'étape 4 n'est pas faite, une nouvelle version qui plante en boucle se répare par USB.
+- `matter/wifi.rs` reprend une partie du pilote Wi-Fi de `rs-matter-embassy` : à comparer avec l'original à chaque mise à jour de cette bibliothèque.
+- **Perdre la clé secrète** oblige à en créer une autre et à reflasher chaque lampe par USB.
 
 ## Étapes
 1. Table des partitions et emplacement affiché au démarrage.

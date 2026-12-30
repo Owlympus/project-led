@@ -18,7 +18,7 @@ concurrency:
 jobs:
   # The two jobs run at the same time.
   libraries:
-    name: led_core, ws2805 and ota
+    name: everything but the firmware
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

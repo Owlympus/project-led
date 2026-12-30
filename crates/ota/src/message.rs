@@ -26,6 +26,20 @@ const BLOCK: u8 = 2;
 const ACK: u8 = 3;
 const DONE: u8 = 4;
 const REFUSED: u8 = 5;
+const HELLO: u8 = 6;
+const LAMP: u8 = 7;
+
+/// The network port (UDP) the lamp listens on.
+pub const PORT: u16 = 42_424;
+
+/// What a lamp says about itself.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LampInfo {
+    /// The chip's MAC address, unique in the world: tells two lamps apart.
+    pub id: [u8; 6],
+    /// The version it runs (see [`crate::Version`]).
+    pub version: u32,
+}
 
 /// Why the lamp says no.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -74,6 +88,10 @@ impl Refusal {
 /// received, so it cannot outlive it (the compiler checks).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Message<'a> {
+    /// Computer → everyone: which lamps are there?
+    Hello,
+    /// Lamp → computer: me.
+    Lamp(LampInfo),
     /// Computer → lamp: here is what I want to send.
     Offer(SignedOffer),
     /// Computer → lamp: a piece of the program.
@@ -96,6 +114,8 @@ impl<'a> Message<'a> {
     /// Panics if a block is longer than [`BLOCK_SIZE`].
     pub fn encode<'b>(&self, buffer: &'b mut [u8; MAX_DATAGRAM]) -> &'b [u8] {
         let kind = match self {
+            Message::Hello => HELLO,
+            Message::Lamp(_) => LAMP,
             Message::Offer(_) => OFFER,
             Message::Block { .. } => BLOCK,
             Message::Ack { .. } => ACK,
@@ -106,6 +126,11 @@ impl<'a> Message<'a> {
         writer.put(MAGIC);
         writer.put(&[PROTOCOL, kind]);
         match self {
+            Message::Hello => {}
+            Message::Lamp(lamp) => {
+                writer.put(&lamp.id);
+                writer.put(&lamp.version.to_be_bytes());
+            }
             Message::Offer(signed) => {
                 writer.put(&signed.offer.to_bytes());
                 writer.put(&signed.signature);
@@ -143,6 +168,16 @@ impl<'a> Message<'a> {
         let ([protocol, kind], rest) = rest.split_first_chunk::<2>()?;
         if magic != MAGIC || *protocol != PROTOCOL {
             return None;
+        }
+        if *kind == HELLO {
+            return rest.is_empty().then_some(Message::Hello);
+        }
+        if *kind == LAMP {
+            let (id, version) = rest.split_first_chunk::<6>()?;
+            return Some(Message::Lamp(LampInfo {
+                id: *id,
+                version: u32::from_be_bytes(version.try_into().ok()?),
+            }));
         }
         if *kind == OFFER {
             let (offer, rest) = rest.split_first_chunk::<OFFER_LEN>()?;
@@ -214,8 +249,13 @@ mod tests {
     const DATA: [u8; BLOCK_SIZE] = [0x5A; BLOCK_SIZE];
 
     /// One message of each kind.
-    fn samples() -> [Message<'static>; 6] {
+    fn samples() -> [Message<'static>; 8] {
         [
+            Message::Hello,
+            Message::Lamp(LampInfo {
+                id: [1, 2, 3, 4, 5, 6],
+                version: 7,
+            }),
             Message::Offer(SIGNED),
             Message::Block {
                 session: 1,

@@ -11,6 +11,7 @@
 //! - the **dev board's RGB LED** mirrors the strip, summed up in one color
 //!   (driven by [`strip_task`] too): handy to test without a strip;
 //! - **updates** over Wi-Fi ([`update`]), next to Matter;
+//!   (a new program is first on trial, see [`trial`]);
 //! - a **heartbeat** message every 2 seconds.
 //!
 //! For the LEDs the chain is always the same: `led_core` computes the colors,
@@ -39,6 +40,7 @@ mod flash;
 mod matter;
 mod pulse_code;
 mod strip;
+mod trial;
 mod update;
 
 use board_led::BoardLed;
@@ -55,6 +57,7 @@ use esp_hal::time::Rate;
 use esp_hal::timer::timg::TimerGroup;
 use esp_hal::{dma_rx_buffer, dma_tx_buffer};
 use esp_metadata_generated::memory_range;
+use flash::Flash;
 use led_core::{ColorTemperature, FadeTimes, LightState, Rgbcct, Scene, WhiteChannels};
 use log::{debug, error, info};
 use static_cell::ConstStaticCell;
@@ -144,6 +147,10 @@ async fn main(spawner: Spawner) -> ! {
     let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
     let peripherals = esp_hal::init(config);
 
+    // First: if the program itself is bad, go back to the previous one.
+    let flash = Flash::new(peripherals.FLASH);
+    let trial = trial::begin(&flash, peripherals.RTC_TIMER);
+
     // Embassy needs a hardware timer to know when to wake tasks up.
     let timg0 = TimerGroup::new(peripherals.TIMG0);
     esp_rtos::start(timg0.timer0, peripherals.FROM_CPU_INTR0);
@@ -202,7 +209,8 @@ async fn main(spawner: Spawner) -> ! {
         peripherals.BT,
         peripherals.RNG,
         peripherals.ADC1,
-        peripherals.FLASH,
+        flash,
+        trial,
         forget_pairing,
     )
     .await

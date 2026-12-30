@@ -5,6 +5,7 @@
 //! cargo run -p updater -- find             # lists the lamps
 //! cargo run -p updater -- send             # builds, signs and sends
 //! cargo run -p updater -- send 192.168.1.20
+//! cargo run -p updater -- crash-test       # sends a program that crashes
 //! ```
 //!
 //! - [`keys`]: the owner's key, secret on this computer, public in the lamp;
@@ -22,7 +23,7 @@ use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
 use network::{FoundLamp, Lamps};
-use ota::{Offer, PORT, Refusal, Sender};
+use ota::{Offer, PORT, PROOF_MS, Refusal, Sender, Version};
 use program::Program;
 
 /// Any error, with a message for the user: enough for a small command.
@@ -33,10 +34,14 @@ Mises à jour des lampes par Wi-Fi.
 
   updater key              crée la clé du propriétaire (une seule fois)
   updater find             liste les lampes du réseau
-  updater send [adresse]   compile, signe et envoie le firmware";
+  updater send [adresse]   compile, signe et envoie le firmware
+  updater crash-test       envoie un firmware qui plante exprès, pour vérifier que la
+                           lampe revient seule à sa version actuelle";
 
 /// How long the lamp may take to restart and join the Wi-Fi again.
 const RESTART_TIMEOUT: Duration = Duration::from_secs(90);
+/// How long the lamp tries a new program before it keeps it, and a margin.
+const TRIAL: Duration = Duration::from_millis(PROOF_MS + 5_000);
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -46,6 +51,7 @@ fn main() -> ExitCode {
         ["key"] => create_key(),
         ["find"] => find(),
         ["send"] => send(None),
+        ["crash-test"] => crash_test(),
         ["send", address] => match address.parse() {
             Ok(address) => send(Some(address)),
             Err(_) => Err(format!("« {address} » n'est pas une adresse IP").into()),
@@ -91,10 +97,71 @@ Aucune lampe trouvée. À vérifier :
   - macOS autorise ton terminal : Réglages Système > Confidentialité et sécurité > Réseau local.";
 
 fn send(address: Option<IpAddr>) -> Result<()> {
+    let network = Lamps::new()?;
+    let (lamp, version) = transfer(&network, address, &[])?;
+
+    println!("La lampe redémarre…");
+    let restarted = network.wait_for_restart(&lamp, version, RESTART_TIMEOUT)?;
+    println!(
+        "{restarted}\nElle met la nouvelle version à l'essai ({} s)…",
+        TRIAL.as_secs()
+    );
+    // A lamp that crashed meanwhile is back with its old version, or on its
+    // way: the same wait tells.
+    std::thread::sleep(TRIAL);
+    network.wait_for_restart(&lamp, version, RESTART_TIMEOUT)?;
+    println!("Mise à jour réussie.");
+    Ok(())
+}
+
+/// Sends a program that crashes, and checks that the lamp comes back with the
+/// version it had.
+fn crash_test() -> Result<()> {
+    let network = Lamps::new()?;
+    // An older lamp would keep restarting on the bad program.
+    let current = only_one(network.find()?)?;
+    if !has_trials(current.version()) {
+        return Err(format!(
+            "{current}\nSon firmware ne sait pas encore revenir en arrière : mets-la d'abord à jour."
+        )
+        .into());
+    }
+    let (lamp, version) = transfer(
+        &network,
+        Some(current.address.ip()),
+        &["--features", "crash-test"],
+    )?;
+
+    println!("La lampe redémarre sur la version {version}, qui va planter…");
+    network
+        .wait_for_restart(&lamp, version, RESTART_TIMEOUT)
+        .map_err(|err| {
+            format!("{err}\nLa version qui plante n'a pas été vue : essai non concluant.")
+        })?;
+    println!(
+        "Elle l'a démarrée. Attente du retour à la version {}…",
+        lamp.version()
+    );
+    let back = network.wait_for_restart(&lamp, lamp.version(), RESTART_TIMEOUT)?;
+    println!("{back}\nEssai réussi : la lampe est revenue seule à sa version.");
+    Ok(())
+}
+
+/// Whether this version of the firmware puts what it receives on trial.
+fn has_trials(version: Version) -> bool {
+    Version::parse("0.3.0").is_some_and(|first| version >= first)
+}
+
+/// Builds, signs and sends the firmware. Returns the lamp as it was before,
+/// and the version sent.
+fn transfer(
+    network: &Lamps,
+    address: Option<IpAddr>,
+    build_options: &[&str],
+) -> Result<(FoundLamp, Version)> {
     let key = keys::load(&keys::secret_path()?, &keys::public_path())?;
 
     // The lamp first: no need to build if there is none.
-    let network = Lamps::new()?;
     let lamp = match address {
         Some(address) => network
             .ask(SocketAddr::new(address, PORT))?
@@ -103,7 +170,7 @@ fn send(address: Option<IpAddr>) -> Result<()> {
     };
     println!("{lamp}");
 
-    let program = Program::build()?;
+    let program = Program::build(build_options)?;
     let version = program.version()?;
     if version <= lamp.version() {
         return Err(format!(
@@ -128,10 +195,7 @@ fn send(address: Option<IpAddr>) -> Result<()> {
     })?;
     println!("\rReçu et vérifié en {} s.", started.elapsed().as_secs());
 
-    println!("La lampe redémarre…");
-    let restarted = network.wait_for_restart(&lamp, version, RESTART_TIMEOUT)?;
-    println!("{restarted}\nMise à jour réussie.");
-    Ok(())
+    Ok((lamp, version))
 }
 
 /// The lamp to update when no address is given.
@@ -159,5 +223,19 @@ fn explain(reason: Refusal) -> &'static str {
         Refusal::BadDigest => "le programme reçu est abîmé : recommence",
         Refusal::Storage => "elle n'arrive pas à écrire dans sa flash",
         Refusal::UnknownSession => "elle a oublié la mise à jour en cours : recommence",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn older_lamps_cannot_go_back() {
+        let has = |text| has_trials(Version::parse(text).unwrap());
+        assert!(!has("0.2.0"));
+        assert!(!has("0.2.1"));
+        assert!(has("0.3.0"));
+        assert!(has("1.0.0"));
     }
 }

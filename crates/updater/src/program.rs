@@ -35,9 +35,11 @@ pub struct Program {
 }
 
 impl Program {
-    /// Compiles the firmware and converts it.
-    pub fn build() -> Result<Self> {
-        run(Command::new("cargo").args(["build", "--release"]))?;
+    /// Compiles the firmware, with these extra Cargo options, and converts it.
+    pub fn build(options: &[&str]) -> Result<Self> {
+        run(Command::new("cargo")
+            .args(["build", "--release"])
+            .args(options))?;
         run(Command::new("espflash").args([
             "save-image",
             "--chip",

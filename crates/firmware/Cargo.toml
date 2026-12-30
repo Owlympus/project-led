@@ -4,7 +4,7 @@ license      = "MIT OR Apache-2.0"
 name         = "firmware"
 rust-version = "1.95"
 # Raise it before sending an update over Wi-Fi: the lamp only takes a newer one.
-version      = "0.2.1"
+version      = "0.3.0"
 
 [[bin]]
 name = "firmware"
@@ -17,6 +17,9 @@ bench = false
 # Lights the strip one channel at a time at startup, to check a new strip:
 # `cargo run --release --features channel-test`.
 channel-test = []
+# A program that crashes on purpose during its trial, to check that the lamp
+# goes back to the previous one: `cargo run -p updater -- crash-test`.
+crash-test = []
 
 [dependencies]
 esp-hal = { version = "~1.2.2", features = ["esp32c6", "log-04", "unstable"] }

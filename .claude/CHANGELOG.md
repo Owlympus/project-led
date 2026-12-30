@@ -19,7 +19,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 - 2026-11-17 : nettoyage : fichiers du simulateur Wokwi (`wokwi.toml`, `diagram.json`, inutiles sans simulation Bluetooth ni de WS2805) ; dépendances inutilisées du firmware (`critical-section`, `portable-atomic`, `tinyrlibc`) ; mentions périmées dans `CLAUDE.md`, `HARDWARE.md`, le ROADMAP et un commentaire de `matter.rs`.
 
 ### Modifié
-- 2026-12-30 : `led_core` : **Va-et-vient deux fois plus lent** : un aller-retour dure 6 s au lieu de 3 (`BOUNCE_ROUND_TRIP_MS`). À voir sur la bande.
+- 2026-12-30 : `led_core` : **Va-et-vient plus lent** : un aller-retour dure 10 s au lieu de 3 (`BOUNCE_ROUND_TRIP_MS`), après un essai à 6 s sur la bande.
 - 2026-12-30 : **firmware du 2026-12-26 flashé sur la carte de développement** (40 pixels) : démarrage sans test des canaux, appairage conservé malgré le nouveau numéro de série, liaison Matter rétablie en ~7 s, aucune erreur d'envoi à la bande dans les logs.
 - 2026-12-26 : `firmware` : **40 pixels** au lieu de 30, pour les lampes de 2 m (ADR-0020). `DMA_TX_BYTES` est calculé d'après le nombre de pixels : l'image (1 040 octets) ne risque plus d'être envoyée en deux morceaux. **Place en flash vérifiée pour le module de 4 Mo** : 2,08 Mo en `--release`, 50 % de la place avec la table des partitions par défaut. Au passage, durée d'envoi corrigée dans l'ADR-0017 (~2,1 ms pour 30 pixels, ~2,6 ms pour 40). Compile et passe clippy ; pas encore essayé sur la carte.
 - 2026-12-26 : **carte de la lampe : toutes les références validées**. Résistances et condensateurs autour du module comparés au schéma de référence d'Espressif : conformes, sauf C9, passé de 10 à 22 µF (même format, pistes inchangées).

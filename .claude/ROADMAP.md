@@ -57,7 +57,7 @@
   - [x] Emplacement de la carte : dans le pied, lampe debout (ADR-0020, 2026-12-26)
   - [x] Longueur : deux lampes de 2 m (40 pixels chacune), 1 m de bande en réserve (2026-12-26)
   - [x] Firmware : 40 pixels (`STRIP_PIXELS`), `DMA_TX_BYTES` calculé d'après ce nombre (image de 1 040 octets) (2026-12-26)
-  - [ ] Sur la vraie bande : les 40 pixels s'allument, vagues et ambiances vont jusqu'au bout
+  - [x] Sur la vraie bande : le Va-et-vient parcourt les 40 pixels jusqu'au bout (2026-12-30)
   - [ ] Bloc 12 V 5 A par lampe, à confirmer après mesure de la consommation
   - [ ] Essai de diffusion (papier sulfurisé à 15, 20 et 30 mm de la bande), puis choix du tube
   - [x] Principe du pied : socle en acier et corps imprimé par un service en ligne (2026-12-26)

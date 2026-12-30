@@ -57,7 +57,7 @@
 - [ ] **Mises à jour par Wi-Fi** (ADR-0021)
   - [x] Étape 1 : deux emplacements pour le programme (`partitions.csv`), emplacement affiché au démarrage (2026-12-30)
   - [x] Sur la vraie carte : `Running from ota_0` dans les logs, et la lampe toujours appairée (2026-12-30)
-  - [ ] Étape 2 : protocole d'envoi et signature, testés sur le Mac
+  - [x] Étape 2 : protocole d'envoi et signature, testés sur le Mac (`crates/ota`, 2026-12-30)
   - [ ] Étape 3 : réception dans la lampe et commande d'envoi sur le Mac
   - [ ] Étape 4 : retour à la version précédente si la nouvelle ne démarre pas
 - [ ] **5. Boîtier** : tube acrylique, diffusion, dissipation thermique

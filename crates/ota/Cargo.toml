@@ -1,0 +1,11 @@
+[package]
+name = "ota"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+# The same versions as Matter's in the firmware, so that the chip carries the
+# signature code only once.
+p256 = { version = "0.14", default-features = false, features = ["ecdsa"] }
+sha2 = { version = "0.11", default-features = false }

@@ -30,7 +30,7 @@ Une fois la carte dans le pied, chaque nouvelle version du firmware demande de b
 
 ## Conséquences
 - La **carte finale** a besoin de 8 Mo : proposition, remplacer l'ESP32-C6-MINI-1-N4 par l'**ESP32-C6-MINI-1-H8** (mêmes dimensions, même fiche technique). Prix, stock et pose par le fabricant à vérifier. Sur une carte de 4 Mo, cette table ne convient pas.
-- Passer à cette table demande **un flash par USB**. L'appairage doit être conservé.
+- Passer à cette table demande **un flash par USB**. L'appairage est conservé (vérifié sur la carte, 2026-12-30).
 - Une panne avant que notre code de retour ne tourne (ou dans ce code) se répare par la prise USB-C.
 - Reste à choisir aux étapes suivantes : le transport (TCP n'est pas accessible sans modifier `rs-matter-embassy`, UDP l'est), la bibliothèque de signature, et le partage de la flash entre Matter et la mise à jour.
 

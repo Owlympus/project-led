@@ -56,7 +56,7 @@
   - [ ] Sur la vraie carte : les tuiles dans l'app Maison, leur renommage, les règles (une seule ambiance, couleur qui la quitte…)
 - [ ] **Mises à jour par Wi-Fi** (ADR-0021)
   - [x] Étape 1 : deux emplacements pour le programme (`partitions.csv`), emplacement affiché au démarrage (2026-12-30)
-  - [ ] Sur la vraie carte : `Running from ota_0` dans les logs, et la lampe toujours appairée
+  - [x] Sur la vraie carte : `Running from ota_0` dans les logs, et la lampe toujours appairée (2026-12-30)
   - [ ] Étape 2 : protocole d'envoi et signature, testés sur le Mac
   - [ ] Étape 3 : réception dans la lampe et commande d'envoi sur le Mac
   - [ ] Étape 4 : retour à la version précédente si la nouvelle ne démarre pas

@@ -4,7 +4,7 @@ license      = "MIT OR Apache-2.0"
 name         = "firmware"
 rust-version = "1.95"
 # Raise it before sending an update over Wi-Fi: the lamp only takes a newer one.
-version      = "0.2.0"
+version      = "0.2.1"
 
 [[bin]]
 name = "firmware"

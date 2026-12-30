@@ -165,7 +165,7 @@ Au démarrage, toute la bande s'allume en rouge, vert, bleu, blanc chaud, blanc 
 
 ## 9. Mettre à jour par Wi-Fi
 
-> **Statut :** pas encore essayé sur la vraie carte. Garder le câble USB à portée pour les premiers essais.
+> **Statut :** essayé sur la vraie carte (2 Mo envoyés en 32 s). Garder le câble USB à portée : une version qui plante se répare par USB.
 
 Une fois la lampe préparée, plus besoin de câble pour changer son programme ([ADR-0021](../.claude/decisions/0021-mises-a-jour-par-wifi.md)). Toutes les commandes `updater` se lancent depuis la racine du projet.
 
@@ -211,6 +211,7 @@ Un envoi coupé ne casse rien : la lampe garde son programme, et relancer la com
 | Panique au démarrage de Matter (*bump allocator*) | Augmenter `BUMP_SIZE` dans `crates/firmware/src/matter/mod.rs`. |
 | Rouge et vert inversés sur la bande (ou les deux blancs) | Régler `STRIP_ORDER` dans `crates/firmware/src/main.rs` (voir HARDWARE, *Protocole de la bande*). |
 | `updater` ne trouve pas la lampe | Le message d'erreur liste les vérifications. Sinon, donner son adresse : `send 192.168.…` (visible dans l'interface de la box). |
+| Après `espflash monitor`, aucun log et la lampe ne répond plus | La puce est sans doute restée en mode téléchargement (vu une fois) : appuyer sur **RESET**. |
 | Après une mise à jour par Wi-Fi, la lampe redémarre en boucle | La reflasher par USB (section 6) : elle repart sur ce programme-là. |
 | La bande clignote au hasard | Adaptateur de niveau absent ou masse non commune (voir HARDWARE, *Pièges connus*). |
 

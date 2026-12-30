@@ -58,7 +58,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 - 2026-11-17 : bande à **30 pixels** (1 puce WS2805 pour 3 LEDs) au lieu de 90 : `STRIP_PIXELS`, tampon RMT ramené à ~4,8 Ko ; doc (HARDWARE, ADR-0002, ROADMAP).
 
 ### Ajouté
-- 2026-12-30 : **mises à jour par Wi-Fi, étape 3** (ADR-0021). Compile et passe les tests ; **pas encore essayé sur la carte**.
+- 2026-12-30 : **mises à jour par Wi-Fi, étape 3** (ADR-0021). **Essayé sur la carte** : de 0.2.0 à 0.2.1 par Wi-Fi, 2 Mo envoyés et vérifiés en 32 s, lampe revenue seule avec la nouvelle version.
   - Lampe (firmware 0.2.0) : réception à côté de Matter (`update.rs`), flash partagée par partitions (`flash.rs`), pilote Wi-Fi à nous pour ouvrir une connexion de plus (`matter/wifi.rs`). 24 Ko de programme en plus, 6 Ko de mémoire vive.
   - Mac : nouveau crate `updater`, avec les commandes `key`, `find` et `send`. 9 tests, dont un envoi complet par une vraie connexion UDP locale.
   - `ota` : recherche des lampes (`Hello`), numéros de version (`Version`), clé publique en texte, activation du nouveau programme par le `Slot`.

@@ -59,7 +59,8 @@
   - [x] Sur la vraie carte : `Running from ota_0` dans les logs, et la lampe toujours appairée (2026-12-30)
   - [x] Étape 2 : protocole d'envoi et signature, testés sur le Mac (`crates/ota`, 2026-12-30)
   - [x] Étape 3 : réception dans la lampe (`update.rs`, `flash.rs`, `matter/wifi.rs`) et commande d'envoi sur le Mac (`crates/updater`) (2026-12-30)
-  - [ ] Sur la vraie carte : créer la clé, flasher par USB, puis une première mise à jour par Wi-Fi (guide, section 9)
+  - [x] Sur la vraie carte : clé créée, flash par USB, puis première mise à jour par Wi-Fi, de 0.2.0 à 0.2.1 en 32 s (2026-12-30)
+  - [ ] À regarder : une ambiance saccade-t-elle pendant l'envoi ? un envoi coupé reprend-il ?
   - [ ] Étape 4 : retour à la version précédente si la nouvelle ne démarre pas
 - [ ] **5. Boîtier** : tube acrylique, diffusion, dissipation thermique
   - [x] Emplacement de la carte : dans le pied, lampe debout (ADR-0020, 2026-12-26)
